@@ -18,6 +18,7 @@ jobs:
       - run: node kiem/toan.js
       - run: node kiem/hinh.js
       - run: node kiem/bai.js
+      - run: node kiem/danh-gia.js
   windows:
     name: Cài, mở và cập nhật trên Windows
     runs-on: windows-latest
