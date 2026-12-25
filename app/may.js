@@ -10,15 +10,17 @@ const BAC=['','căn bản','trung bình','khá','khó'];
 const bam=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 let KHO=[],DOC=[];
 const themCau=(rows)=>rows.forEach(([t,lv,q,o,s])=>{if(!TP[t])return;const op=Array.isArray(o)?o:String(o).split('|');const id=t+'.'+bam(q+op[0]);if(!KHO.some(x=>x.id===id))KHO.push({id,t,lv,q,op,s})});
+/* Câu cố định thuộc kiểu trả lời khác chọn đáp án: k = go (gõ chữ), tu (ghép từ), gh (nối cặp), ds (đúng sai) */
+const themDang=rows=>rows.forEach(x=>{const id=x.t+'.'+bam(x.q+JSON.stringify(x.a||x.b));if(TP[x.t]&&!KHO.some(y=>y.id===id))KHO.push({...x,id})});
 const themDoc=(rows,t)=>rows.forEach(d=>{if(!DOC.some(x=>x.id===d.id))DOC.push({id:d.id,t,lv:d.lv,ten:d.t,p:d.p,q:d.q.map(([q,o,s],i)=>({id:d.id+'.'+i,t,lv:d.lv,q,op:String(o).split('|'),s,ten:d.t,p:d.p}))})});
-const dungKho=()=>{KHO=[];DOC=[];themCau(TOAN_TN);themCau(ANH);for(const x of CHUNGMINH)KHO.push({...x,xep:1});themCau(VAN);themDoc(ANH_DOC,'a_doc');themDoc(VAN_DOC,'v_doc');
+const dungKho=()=>{KHO=[];DOC=[];themCau(TOAN_TN);themCau(ANH);for(const x of CHUNGMINH)KHO.push({...x,xep:1});themCau(VAN);themDang(DANG_THEM);themDoc(ANH_DOC,'a_doc');themDoc(VAN_DOC,'v_doc');
  for(const u of S?.upd||[]){themCau(u.cau||[]);themDoc(u.docAnh||[],'a_doc');themDoc(u.docVan||[],'v_doc');(u.bo||[]).forEach(id=>{KHO=KHO.filter(x=>x.id!==id);DOC=DOC.filter(x=>x.id!==id)})}
  KHO.forEach((x,i)=>x.de=(x.t[0]==='v'?[3,5]:[3]).includes(bamSo(x.id)%7))};
 const bamSo=s=>parseInt(s.split('.').pop().slice(-6),36)||0;
 /* ===== Trạng thái, lưu trên máy ===== */
 let S=null,luuDuoc=true;
 const SO0={toan:15,phuAnh:15,anh:45,phuToan:6,van:20,vanAnh:10};
-const moi=()=>({v:3,noi:[],luat:0,tin:0,docno:[],chot:null,dotcu:[],made:Date.now(),admin:null,ten:'',cfg:{so:{...SO0},show:45,show1:35,max:70,khoa:15,quota:{toan:1,anh:2,van:1,viet:1,thu:1},on:Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,!!v[2]])),reward:'GAN V100 MagLev',moc:{thu:16,lan:2,len:5,hong:1,buoi:22,luc:70}},tp:Object.fromEntries(Object.keys(TP).map(k=>[k,{lv:2,h:[],last:0,ms:null}])),test:{},seen:{},wrong:[],ses:[],cur:null,ev:[],rec:{chuoi:0,thu:0},exp:0,upd:[],bat:0,trao:0});
+const moi=()=>({v:3,noi:[],luat:0,tin:0,docno:[],chot:null,dotcu:[],gap:{},made:Date.now(),admin:null,ten:'',cfg:{so:{...SO0},show:45,show1:35,max:70,khoa:15,quota:{toan:1,anh:2,van:1,viet:1,thu:1},on:Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,!!v[2]])),reward:'GAN V100 MagLev',moc:{thu:16,lan:2,len:5,hong:1,buoi:22,luc:70}},tp:Object.fromEntries(Object.keys(TP).map(k=>[k,{lv:2,h:[],last:0,ms:null}])),test:{},seen:{},wrong:[],ses:[],cur:null,ev:[],rec:{chuoi:0,thu:0},exp:0,upd:[],bat:0,trao:0});
 const batDauMoi=t=>{const d=new Date(t),n=(d.getDay()+6)%7;return n===0?dauNgay(t):congNgay(dauTuan(t),7)};
 /* Mở dữ liệu cũ: giữ nguyên tiến độ, chuyển sang cách học 45 phút */
 /* Buổi bố mẹ làm thử ngày 25/12 lẫn vào dữ liệu của con: gỡ ra khi khôi phục từ bản cũ */
@@ -63,16 +65,25 @@ const phang=s=>String(s??'').replace(/«([^«»|]*)\|([^«»|]*)»/g,'($1)/($2)'
 const tron=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const chuanXep=x=>{let xao;do xao=tron(x.b.map((_,i)=>i));while(chamXep(x,xao));return{id:x.id,t:x.t,lv:x.lv,kind:'xep',q:x.q,b:x.b,can:x.can,xao,s:x.s,hinh:{k:x.hinh,p:{}}}};
 const chamXep=(x,v)=>x.b.every((_,i)=>(x.can?x.can[i]:i?[i-1]:[]).every(j=>v.indexOf(j)<v.indexOf(i)));
-const chuanTN=x=>x.xep?chuanXep(x):({id:x.id,t:x.t,lv:x.lv,kind:'tn',q:x.q,op:tron(x.op),dung:x.op[0],s:x.s,...(x.p?{p:x.p,ten:x.ten}:{})});
-const sinh=g=>{const r=g.f();return{id:g.id,t:g.t,lv:g.lv,kind:'so',q:r.q,a:r.a,lb:r.lb,tol:r.tol,u:r.u,s:r.s,...(HINH[g.id]?{hinh:{k:g.id,p:r.p}}:{})}};
+/* Dựng một câu từ dữ liệu của kiểu trả lời mới */
+const chuanMoi=(x,k)=>{const c={id:x.id,t:x.t,lv:x.lv,kind:k,q:x.q,s:x.s};
+ if(k==='go')return{...c,a:[].concat(x.a),goi:x.goi||''};
+ if(k==='tu'){const a=[].concat(x.a),w=(x.w||a[0].replace(/[.?!]$/,'').split(' ')).slice();let xao;do xao=tron(w);while(w.length>2&&a.some(z=>gonChu(z)===gonChu(xao.join(' '))));return{...c,a,tu:xao,dau:(a[0].match(/[.?!]$/)||[''])[0]}}
+ if(k==='gh'){const b=tron(x.b).slice(0,x.n||4);return{...c,b,phai:tron(b.map((_,i)=>i)).map(i=>b[i][1])}}
+ if(k==='ds')return{...c,b:tron(x.b).slice(0,x.n||4)}};
+const chuanTN=x=>x.xep?chuanXep(x):x.k?chuanMoi(x,x.k):({id:x.id,t:x.t,lv:x.lv,kind:'tn',q:x.q,op:tron(x.op),dung:x.op[0],s:x.s,...(x.p?{p:x.p,ten:x.ten}:{})});
+const sinh=g=>{const r=g.f();if(r.k)return chuanMoi({...r,id:g.id,t:g.t,lv:g.lv},r.k);if(r.op)return{id:g.id,t:g.t,lv:g.lv,kind:'tn',q:r.q,op:tron(r.op),dung:r.op[0],s:r.s};return{id:g.id,t:g.t,lv:g.lv,kind:'so',q:r.q,a:r.a,lb:r.lb,tol:r.tol,u:r.u,s:r.s,...(HINH[g.id]?{hinh:{k:g.id,p:r.p}}:{})}};
 const layTheoId=id=>{const g=G.find(x=>x.id===id);if(g)return sinh(g);const x=KHO.find(x=>x.id===id)||DOC.flatMap(d=>d.q).find(x=>x.id===id);return x?chuanTN(x):null};
+/* Dạng tự đổi câu: nhớ những bản đã giao để lần sau ra bản khác */
+const maBan=x=>bam(x.q+'|'+(x.kind==='tn'?x.dung:x.kind==='tu'?x.a[0]:x.b?x.b.map(b=>b[0]).sort().join():'')).slice(-7);
+const sinhMoi=g=>{const cu=S.gap[g.id]||[];for(let i=0;i<14;i++){const q=sinh(g);if(!cu.includes(maBan(q)))return q}return null};
 /* chọn 1 câu của chuyên đề t gần bậc lv nhất, ưu tiên câu chưa gặp */
 const chonCau=(t,lv,o={})=>{const tranh=new Set(o.tranh||[]);const toan=TP[t][0]==='toan';
- let ds=KHO.filter(x=>x.t===t&&!(x.xep&&o.khongXep)&&(toan||!!x.de===!!o.thu));if(!ds.length)ds=KHO.filter(x=>x.t===t&&!(x.xep&&o.khongXep));
- if(toan)ds=ds.concat(G.filter(g=>g.t===t));
- let c=ds.filter(x=>!tranh.has(x.id));if(!c.length&&o.chat)c=KHO.filter(x=>x.t===t&&!x.xep&&!tranh.has(x.id));if(!c.length&&!o.chat&&!o.het)c=ds;if(!c.length)return null;
- const mark=x=>Math.abs(x.lv-lv)*1.6+(x.lv>lv?.1:0)+(x.f?(S.seen[x.id]||0)*.35:(S.seen[x.id]||0)*6)+Math.random()*.6;
- const b=c.map(x=>[mark(x),x]).sort((p,q)=>p[0]-q[0])[0][1];return b.f?sinh(b):chuanTN(b)};
+ const la=x=>(x.xep||x.k)&&o.khongXep;let ds=KHO.filter(x=>x.t===t&&!la(x)&&(toan||!!x.de===!!o.thu));if(!ds.length)ds=KHO.filter(x=>x.t===t&&!la(x));
+ ds=ds.concat(G.filter(g=>g.t===t&&!la(g)));
+ let c=ds.filter(x=>!tranh.has(x.id));if(!c.length&&o.chat)c=KHO.filter(x=>x.t===t&&!x.xep&&!x.k&&!tranh.has(x.id));if(!c.length&&!o.chat&&!o.het)c=ds;if(!c.length)return null;
+ const mark=x=>Math.abs(x.lv-lv)*1.6+(x.lv>lv?.1:0)+(x.f?Math.min(5,(S.seen[x.id]||0)*.16):(S.seen[x.id]||0)*6)+Math.random()*.6;
+ const ds1=c.map(x=>[mark(x),x]).sort((p,q)=>p[0]-q[0]);let lui=null;for(const[m,x]of ds1){if(lui&&m>lui[0])break;if(!x.f)return chuanTN(x);const q=sinhMoi(x);if(q)return q;if(!lui||m+6<lui[0])lui=[m+6,x]}return lui[1].f?sinh(lui[1]):chuanTN(lui[1])};
 /* bài đọc điền chỗ trống và bài đọc trả lời câu hỏi là hai kĩ năng khác nhau */
 const loaiDoc=d=>/^Chỗ trống/.test(d.q[0].q)?'điền':'hỏi';
 const chonDoc=(t,lv,tranh=[],loai)=>{let c=DOC.filter(d=>d.t===t&&!tranh.includes(d.id));if(loai&&c.some(d=>loaiDoc(d)===loai))c=c.filter(d=>loaiDoc(d)===loai);if(!c.length)return null;return c.map(d=>[Math.abs(d.lv-lv)*1.2+(S.seen[d.q[0].id]||0)*8+Math.random()*.5,d]).sort((a,b)=>a[0]-b[0])[0][1]};
@@ -81,11 +92,14 @@ const chonDoc=(t,lv,tranh=[],loai)=>{let c=DOC.filter(d=>d.t===t&&!tranh.include
 const dvGon=u=>String(u||'').toLowerCase().replace(/\s+/g,'').replace('²','2').replace('³','3').replace('độ','°');
 const docSo=(s,u)=>{s=String(s).trim().replace(/−|–/g,'-').replace(/\s+/g,'');const dv=dvGon(s.replace(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/,''));if(dv){if(dv!==dvGon(u))return null;s=s.match(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/)?.[0]||''}s=s.replace(',','.');const m=s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/([+-]?\d+(?:\.\d+)?))?$/);if(!m)return null;const v=+m[1]/(m[2]?+m[2]:1);return Number.isFinite(v)?{v,le:(s.split('.')[1]||'').length,ps:!!m[2]}:null};
 /* Có con số nhưng ghi sai đơn vị thì vẫn là có làm. Chữ vô nghĩa, ô thiếu, mẫu số 0 thì coi như bỏ trống */
-const voNghia=(q,v)=>q.kind==='so'&&Array.isArray(v)&&v.some(z=>!docSo(z,q.u)&&!docSo((String(z).trim().replace(/−|–/g,'-').replace(/\s+/g,'').match(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/)||[''])[0]));
+const voNghia=(q,v)=>/^(ds|gh)$/.test(q.kind)&&Array.isArray(v)?v.some(z=>z==null):q.kind==='tu'&&Array.isArray(v)?v.length<q.tu.length:q.kind==='go'&&v!=null&&v!=='(chịu)'?!/\p{L}|\d/u.test(v):q.kind==='so'&&Array.isArray(v)&&v.some(z=>!docSo(z,q.u)&&!docSo((String(z).trim().replace(/−|–/g,'-').replace(/\s+/g,'').match(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/)||[''])[0]));
 const coTL=x=>x.v!==null&&x.v!=='(chịu)'&&!voNghia(x,x.v);
-const cham=(q,v)=>{if(q.kind==='tn')return v===q.dung;if(q.kind==='xep')return chamXep(q,v);return q.a.every((a,i)=>{const x=docSo(v[i],q.u);if(!x)return false;const d=Math.abs(x.v-a);if(d<=(q.tol||1e-6))return true;const tron4=Math.abs(a*1000-Math.round(a*1000))>1e-6;return tron4&&!x.ps&&x.le>=2&&d<=.5*10**-x.le+1e-9})};
-const dapAn=q=>q.kind==='tn'?q.dung:q.kind==='xep'?q.b.map((b,i)=>`(${i+1}) ${b}`).join('\n'):q.a.map((a,i)=>{let t=F(a);if(Math.abs(a*1000-Math.round(a*1000))>1e-6)for(let m=2;m<=2000;m++)if(Math.abs(a*m-Math.round(a*m))<1e-9){t=fr(Math.round(a*m),m);break}return(q.lb?q.lb[i]+' ':'')+t}).join(';  ')+(q.u?' '+q.u:'');
-const nguongDoan=q=>q.kind==='xep'?6000:q.kind==='so'?2500+q.q.length*12:Math.min(9000,1300+(q.q.length+q.op.join('').length)*11);
+/* So chữ con gõ: bỏ qua hoa thường, dấu cách thừa, dấu câu cuối, kiểu dấu nháy, viết tắt thường gặp */
+const gonChu=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[‘’`´]/g,"'").replace(/[“”]/g,'"').replace(/\bcan't\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\bi'm\b/g,'i am').replace(/'re\b/g,' are').replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();
+const cham=(q,v)=>{if(q.kind==='tn')return v===q.dung;if(q.kind==='xep')return chamXep(q,v);if(q.kind==='go')return q.a.some(a=>gonChu(a)===gonChu(v));if(q.kind==='tu')return q.a.some(a=>gonChu(a)===gonChu(v.map(i=>q.tu[i]).join(' ')));if(q.kind==='ds')return q.b.every((b,i)=>v[i]===!!b[1]);if(q.kind==='gh')return q.b.every((b,i)=>q.phai[v[i]]===b[1]);return q.a.every((a,i)=>{const x=docSo(v[i],q.u);if(!x)return false;const d=Math.abs(x.v-a);if(d<=(q.tol||1e-6))return true;const tron4=Math.abs(a*1000-Math.round(a*1000))>1e-6;return tron4&&!x.ps&&x.le>=2&&d<=.5*10**-x.le+1e-9})};
+const abc=i=>'abcdef'[i]+') ';
+const dapAn=q=>q.kind==='tn'?q.dung:q.kind==='go'||q.kind==='tu'?q.a[0]:q.kind==='ds'?q.b.map((b,i)=>abc(i)+(b[1]?'Đúng':'Sai')).join('\n'):q.kind==='gh'?q.b.map(b=>b[0]+' → '+b[1]).join('\n'):q.kind==='xep'?q.b.map((b,i)=>`(${i+1}) ${b}`).join('\n'):q.a.map((a,i)=>{let t=F(a);if(Math.abs(a*1000-Math.round(a*1000))>1e-6)for(let m=2;m<=2000;m++)if(Math.abs(a*m-Math.round(a*m))<1e-9){t=fr(Math.round(a*m),m);break}return(q.lb?q.lb[i]+' ':'')+t}).join(';  ')+(q.u?' '+q.u:'');
+const nguongDoan=q=>/^(xep|ds|gh|tu)$/.test(q.kind)?6000:q.kind==='go'?2500+q.q.length*12:q.kind==='so'?2500+q.q.length*12:Math.min(9000,1300+(q.q.length+q.op.join('').length)*11);
 /* ===== Tự đánh giá, lên xuống bậc ===== */
 const trungVi=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
 /* thời gian nghĩ thật: tới lần chọn cuối, không tính lúc chờ nút Câu tiếp mở */
@@ -121,7 +135,7 @@ const soanDe=(sub,n,o={})=>{const now=Date.now(),ds=[],da=new Set(o.tranh||[]);c
  const dt=sub==='anh'?'a_doc':sub==='van'?'v_doc':null,bai=[];if(dt&&S.cfg.on[dt])for(let i=0,c=o.doc??(n>=30?2:n>=15&&sub==='van'?2:0);i<c;i++){const j=S.docno.findIndex(y=>y.t===dt&&y.due<=now),no=j<0?null:S.docno.splice(j,1)[0],d=chonDoc(dt,no?no.lv:S.tp[dt].lv,bai.map(x=>x.id).concat(no?no.id:[]),no?.loai);if(d)bai.push(d)}
  const con=n-ds.length-bai.reduce((s,d)=>s+d.q.length,0);
  const c=moC(sub).filter(t=>t!==dt).map(t=>{const T=S.tp[t],ngh=T.last?Math.min(10,(now-T.last)/NG):6;return[(4-T.lv)*.9+ngh*.25+(T.h.length>0&&T.h.length<8?1.2:0)-(T.ms?4:0)+Math.random()*.7,t]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
- const ts=c.slice(0,sub==='toan'?(n>=11?3:2):sub==='anh'?(n>=30?7:4):3);const du=c.slice(ts.length);for(let i=0,n0=0;n0<con&&ts.length;){const t=ts[i%ts.length],lv=Math.min(4,S.tp[t].lv+(Math.random()<.2?1:0)),q=chonCau(t,lv,{tranh:[...da],het:1,khongXep:ds.filter(x=>x.kind==='xep').length>=2});if(them(q,'bài chính')){n0++;i++}else{/* phần này hết câu: nhường chỗ cho phần khác đang mở */const j=ts.indexOf(t);du.length?ts.splice(j,1,du.shift()):ts.splice(j,1);if(ts.length)i%=ts.length}}
+ const ts=c.slice(0,sub==='toan'?(n>=11?3:2):sub==='anh'?(n>=30?7:4):3);const du=c.slice(ts.length);for(let i=0,n0=0;n0<con&&ts.length;){const t=ts[i%ts.length],lv=Math.min(4,S.tp[t].lv+(Math.random()<.2?1:0)),q=chonCau(t,lv,{tranh:[...da],het:1,khongXep:ds.filter(x=>!/^(tn|so)$/.test(x.kind)).length>=Math.max(2,Math.round(n*.2))});if(them(q,'bài chính')){n0++;i++}else{/* phần này hết câu: nhường chỗ cho phần khác đang mở */const j=ts.indexOf(t);du.length?ts.splice(j,1,du.shift()):ts.splice(j,1);if(ts.length)i%=ts.length}}
  let ra=tron(ds);if(o.met){const k=Math.ceil(ra.length/3);ra.sort((a,b)=>a.lv-b.lv);ra=[...ra.slice(0,k),...tron(ra.slice(k))]}for(const d of bai)d.q.forEach((q,i)=>ra.push({...cauMoi(chuanTN(q),'đọc hiểu'),doc:1,so:`${i+1}/${d.q.length}`}));return ra};
 /* Số câu nhiều nhất một buổi giao được với các phần đang mở */
 const toiDa=sub=>{const cu=S;S=structuredClone(S);S.wrong=[];try{return soanDe(sub,400).length}finally{S=cu}};
@@ -139,13 +153,13 @@ const taoBuoi=(kind,sub,them,tuLuyen)=>{const b={id:'b'+Date.now().toString(36),
  b.e={phan:P,pi:0};return b};
 /* Đề thi thử Tiếng Anh: 40 câu, đúng số câu từng dạng của đề Hà Nội */
 const DANGTHI={bien:/^(Biển|Thông báo|Tin nhắn)/,sap:/^Sắp xếp/,hoan:/^Chọn câu phù hợp/,gan:/nghĩa gần nhất/,goi:/viết đúng từ/};
-const deThiAnh=()=>{const ra=[],da=new Set(),con=(t,re,n,lv=[2,3,4])=>{const c=tron(KHO.filter(x=>x.t===t&&!da.has(x.id)&&(re?re.test(x.q):t==='a_gt'?!DANGTHI.bien.test(x.q):true))).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0));for(let i=0;i<n;i++){const j=c.findIndex(x=>x.lv===lv[i%lv.length]),x=c.splice(j<0?0:j,1)[0];if(x){da.add(x.id);ra.push(cauMoi(chuanTN(x),'thi thử'))}}},
+const deThiAnh=()=>{const ra=[],da=new Set(),con=(t,re,n,lv=[2,3,4])=>{const c=tron(KHO.filter(x=>x.t===t&&!x.k&&!da.has(x.id)&&(re?re.test(x.q):t==='a_gt'?!DANGTHI.bien.test(x.q):true))).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0));for(let i=0;i<n;i++){const j=c.findIndex(x=>x.lv===lv[i%lv.length]),x=c.splice(j<0?0:j,1)[0];if(x){da.add(x.id);ra.push(cauMoi(chuanTN(x),'thi thử'))}}},
  bai=(loc,n)=>{const d=tron(DOC.filter(x=>x.t==='a_doc'&&loc(x)&&x.q.length>=n)).sort((a,b)=>(S.seen[a.q[0].id]||0)-(S.seen[b.q[0].id]||0))[0];d.q.slice(0,n).forEach((q,i)=>ra.push({...cauMoi(chuanTN(q),'thi thử'),doc:1,so:`${i+1}/${n}`}))};
  con('a_am',/phát âm/,2);con('a_am',/trọng âm/,2);con('a_thi',0,2);con('a_cau',0,1,[3]);con('a_vf',0,2);con('a_tv',0,2,[3,4]);con('a_gt',0,1);con('a_gt',DANGTHI.bien,2);bai(d=>/^tb/.test(d.id),4);con('a_viet',DANGTHI.sap,1,[3]);con('a_viet',DANGTHI.hoan,1,[3]);bai(d=>/^dt/.test(d.id),6);bai(d=>/^dh/.test(d.id),6);bai(d=>/^ch/.test(d.id),4);con('a_viet',DANGTHI.gan,2);con('a_viet',DANGTHI.goi,2);return ra};
 /* Đo sức: mỗi lượt mỗi phần một câu, nộp xong mới chọn độ khó lượt sau */
 const luotDo=(p,b)=>{const da=b.ans.map(a=>a.id);if(p.r<3)return luot(p.ts.map(T=>cauMoi(chonCau(T.t,bacTest(T.r),{tranh:da,khongXep:1}),'đầu vào')));const dt=p.sub==='anh'?'a_doc':p.sub==='van'?'v_doc':null;if(p.r===3&&dt&&S.cfg.on[dt]){const d=chonDoc(dt,2);if(d)return luot(d.q.map((q,i)=>({...cauMoi(chuanTN(q),'đầu vào'),doc:1,so:`${i+1}/${d.q.length}`})))}return canKiem(b)?soanKiem(b):null};
 /* Lượt gỡ: cùng dạng vừa sai, đề khác */
-const soanGo=(sai,b,toi)=>{const co=new Set(),da=b.ans.map(a=>a.id),ra=[];for(const x of sai){if(x.p||x.kind==='xep')continue;const ten=cachGiai(x).ten,k=x.t+ten;if(co.has(k)||ra.length>=toi)continue;co.add(k);const g=G.find(y=>y.id===x.id);let q;if(g)q=sinh(g);else{const c=KHO.filter(y=>y.t===x.t&&!y.xep&&!y.de&&!da.includes(y.id)&&!ra.some(z=>z.id===y.id)&&cachGiai({...y,dung:y.op[0]}).ten===ten).sort((p,q)=>(S.seen[p.id]||0)-(S.seen[q.id]||0)||Math.abs(p.lv-x.lv)-Math.abs(q.lv-x.lv))[0];q=c?chuanTN(c):chonCau(x.t,x.lv,{khongXep:1,tranh:[...da,...ra.map(z=>z.id)]})}if(q)ra.push(cauMoi(q,'gỡ lại'))}return ra};
+const soanGo=(sai,b,toi)=>{const co=new Set(),da=b.ans.map(a=>a.id),ra=[];for(const x of sai){if(x.p||x.kind==='xep')continue;const ten=cachGiai(x).ten,k=x.t+ten;if(co.has(k)||ra.length>=toi)continue;co.add(k);const g=G.find(y=>y.id===x.id);let q;if(g)q=sinh(g);else{const c=KHO.filter(y=>y.t===x.t&&!y.xep&&!y.k&&!y.de&&!da.includes(y.id)&&!ra.some(z=>z.id===y.id)&&cachGiai({...y,dung:y.op[0]}).ten===ten).sort((p,q)=>(S.seen[p.id]||0)-(S.seen[q.id]||0)||Math.abs(p.lv-x.lv)-Math.abs(q.lv-x.lv))[0];q=c?chuanTN(c):chonCau(x.t,x.lv,{khongXep:1,tranh:[...da,...ra.map(z=>z.id)]})}if(q)ra.push(cauMoi(q,'gỡ lại'))}return ra};
 /* Kiểm lại: từ 40% câu trả lời nhanh bất thường thì cuối buổi hỏi thêm 5 câu mới, đúng 4 thì công nhận cả buổi */
 const SOKC=5,DATKC=4;
 const voi=b=>{const a=chinh(b).filter(coLam);return a.length>=8&&a.filter(x=>x.nhanh).length/a.length>=.4};
@@ -153,21 +167,21 @@ const canKiem=b=>/^(bai|dauvao)$/.test(b.kind)&&!b.them&&!b.kl&&voi(b);
 const soanKiem=b=>{const da=b.ans.map(a=>a.id),n=tron(chinh(b).filter(a=>a.nhanh&&!/_doc$/.test(a.t))),ts=[...new Set(n.map(a=>a.t))],ds=[];if(!ts.length)ts.push(...moC(b.sub).filter(t=>!/_doc$/.test(t)));for(let i=0;ds.length<SOKC&&i<40;i++){const t=ts[i%ts.length],q=chonCau(t,Math.max(2,S.tp[t].lv),{khongXep:1,het:1,tranh:[...da,...ds.map(z=>z.id)]});if(q)ds.push(cauMoi(q,'kiểm lại'))}return{...luot(ds),kc:1}};
 const bacTest=r=>{const o=r.map(x=>x.ok);if(!o.length)return 2;if(o.length===1)return o[0]?3:1;return o[0]?(o[1]?4:3):(o[1]?2:1)};
 const ketTest=r=>{const[a,b,c]=r.map(x=>x.ok);return a?(b?(c?4:3):(c?3:2)):(b?(c?2:1):1)};
-const traLoiChu=x=>x.v===null?'(bỏ trống)':x.v==='(chịu)'?'(chịu)':x.kind==='xep'?'thứ tự '+x.v.map(i=>i+1).join(' – '):phang([].concat(x.v).join('; '));
+const traLoiChu=x=>x.v===null?'(bỏ trống)':x.v==='(chịu)'?'(chịu)':x.kind==='xep'?'thứ tự '+x.v.map(i=>i+1).join(' – '):x.kind==='tu'?x.v.map(i=>x.tu[i]).join(' '):x.kind==='ds'?x.b.map((b,i)=>abc(i)+(x.v[i]==null?'?':x.v[i]?'Đúng':'Sai')).join('\n'):x.kind==='gh'?x.b.map((b,i)=>phang(b[0])+' → '+phang(x.phai[x.v[i]]??'?')).join('\n'):phang([].concat(x.v).join('; '));
 /* Nộp một lượt: chấm hết, ghi nhật ký, trả về câu sai để chữa.
    het: hết giờ, câu trống coi là chưa kịp làm. du: đề thi và thử thách, luôn giữ đủ mẫu số, câu trống chỉ mất điểm chứ không tính là yếu phần đó */
 const PHU=/^(gỡ lại|kiểm lại)$/;
 const nopLuot=(b,L,o={})=>{o={du:/^(thu|thithu)$/.test(b.kind),...o};const tu=b.ans.length,sai=[],on={};let day=0,vt=-1,c=0;
- for(const x of L.ds){let go='';if(voNghia(x,x.v)){go=x.v.join('; ');x.v=null}const trong=x.v===null,chua=trong&&!!o.du;if(trong&&o.het&&!o.du){b.bo.push({id:x.id,t:x.t,at:Date.now(),vi:'hết giờ',ms:Math.round(x.ms)});continue}
-  const co=x.v!==null&&x.v!=='(chịu)',ok=co&&cham(x,x.v);if(x.kind==='tn'&&co){day=x.vt>=0&&x.vt===vt?day+1:1;vt=x.vt}else{day=0;vt=-1}
-  const r={at:x.at||Date.now(),id:x.id,t:x.t,lv:x.lv,m:x.mode,q:phang(x.q).slice(0,260),a:traLoiChu(x),dung:phang(dapAn(x)),ok,ms:Math.round(x.ms)};if(x.msc!=null)r.chon=Math.round(x.msc);if(x.kind==='xep')r.xep=1;if(trong)r.trong=1;if(go)r.go=go.slice(0,60);
+ for(const x of L.ds){let go='';if(voNghia(x,x.v)){go=/^(so|go)$/.test(x.kind)?[].concat(x.v).join('; '):'làm chưa hết các ý';x.v=null}const trong=x.v===null,chua=trong&&!!o.du;if(trong&&o.het&&!o.du){b.bo.push({id:x.id,t:x.t,at:Date.now(),vi:'hết giờ',ms:Math.round(x.ms)});continue}
+  const co=x.v!==null&&x.v!=='(chịu)',ok=co&&cham(x,x.v),nhieu=/^(xep|tu|gh|ds)$/.test(x.kind);if(x.kind==='tn'&&co){day=x.vt>=0&&x.vt===vt?day+1:1;vt=x.vt}else{day=0;vt=-1}
+  const r={at:x.at||Date.now(),id:x.id,t:x.t,lv:x.lv,m:x.mode,q:phang(x.q).slice(0,260),a:traLoiChu(x),dung:phang(dapAn(x)),ok,ms:Math.round(x.ms)};if(x.msc!=null)r.chon=Math.round(x.msc);if(nhieu)r.xep=1;if(trong)r.trong=1;if(go)r.go=go.slice(0,60);
   if(co&&x.msc!=null&&x.msc<nguongDoan(x))r.nhanh=1;if(x.kind==='tn'&&co&&day>=6&&x.msc!=null&&x.msc<8000)r.lap=1;
   if(co&&!ok){const l=x.kind==='so'?doanLoi(x,[].concat(x.v)):'';if(l)r.loi=l;if(r.nhanh)r.doan=1}
   if(!co)r.ld=x.v===null?'Bỏ trống':'Không biết cách làm';if(x.xem)r.xem=1;if(x.doc)r.doc=1;if(x.sr)r.sr=1;
-  if(x.doi.length>1&&x.kind!=='xep'){r.doi=x.doi.slice(-6).map(v=>x.kind==='xep'&&Array.isArray(v)?v.map(i=>i+1).join('–'):phang([].concat(v).join('; ')));const d0=x.doi[0]!=='(chịu)'&&cham(x,x.doi[0]);r.dk=d0===ok?(ok?'':'sai sang sai'):ok?'sai sang đúng':'đúng sang sai'}
-  if(!chua||x.ms>0)S.seen[x.id]=(S.seen[x.id]||0)+1;const ng=x.doc||x.kind==='xep'?Infinity:tocDo(TP[x.t][0]);r.cham=ng===Infinity?1e12:ng;
+  if(nhieu&&x.kind!=='xep')r.q=phang(x.q+(x.kind==='tu'?' '+x.tu.join(' / '):' '+x.b.map((b,i)=>x.kind==='ds'?abc(i)+b[0]:b[0]).join('; '))).slice(0,400);if(x.doi.length>1&&!nhieu){r.doi=x.doi.slice(-6).map(v=>phang([].concat(v).join('; ')));const d0=x.doi[0]!=='(chịu)'&&cham(x,x.doi[0]);r.dk=d0===ok?(ok?'':'sai sang sai'):ok?'sai sang đúng':'đúng sang sai'}
+  if(!chua||x.ms>0){S.seen[x.id]=(S.seen[x.id]||0)+1;if(!x.doc&&G.some(g=>g.id===x.id)){const p=S.gap[x.id]??=[];p.push(maBan(x));if(p.length>150)p.shift()}}const ng=x.doc||nhieu||x.kind==='go'?Infinity:tocDo(TP[x.t][0]);r.cham=ng===Infinity?1e12:ng;
   if(!co&&!chua)(b.tre??=[]).push({id:x.id,t:x.t,lv:x.lv,m:x.mode,...(x.p?{p:1}:{})});else if(b.kind==='dauvao'){if(!ok)soSai(x,false,true)}else if(!chua){soSai(x,ok,true);if(x.mode==='ôn lại')(on[x.t]??=[]).push(ok);else if(!PHU.test(x.mode))ghiDiem(r,b.id)}
-  if(nghi1(r)>ng)r.lau=1;delete r.cham;if(o.phu)r.phu=1;b.ans.push(r);if(!ok)sai.push({i:b.ans.length-1,id:x.id,t:x.t,lv:x.lv,q:x.q,s:x.s,d:dapAn(x),dung:x.dung,ten:x.ten,p:x.p,kind:x.kind,hinh:x.hinh,b:x.b,...(trong?{trong:1}:{})});
+  if(nghi1(r)>ng)r.lau=1;delete r.cham;if(o.phu)r.phu=1;b.ans.push(r);if(!ok)sai.push({i:b.ans.length-1,id:x.id,t:x.t,lv:x.lv,q:x.q,s:x.s,d:dapAn(x),dung:x.dung,ten:x.ten,p:x.p,kind:x.kind,hinh:x.hinh,b:x.b,tu:x.tu,...(trong?{trong:1}:{})});
   c=ok?c+1:0;if(c>S.rec.chuoi&&b.kind!=='dauvao')S.rec.chuoi=c}
  for(const[t,a]of Object.entries(on)){const T=S.tp[t];if(!T.ms)continue;if(a.every(Boolean)){T.ms.st=Math.min(2,T.ms.st+1);T.ms.due=congNgay(Date.now(),HEN[T.ms.st])}else hongOn(t,b)}
  soDoc(b.ans.slice(tu));sai.sort((x,y)=>(x.trong||0)-(y.trong||0));const tong=b.ans.length-tu;if(L.kc)b.kl=tong-sai.length>=DATKC?'đạt':'chưa đạt';return{dung:tong-sai.length,tong,sai,trong:sai.filter(x=>x.trong).length,bo:L.ds.length-tong}};
@@ -240,3 +254,7 @@ const tomTat=()=>{const l=['TÓM TẮT ÔN THI VÀO 10, xuất '+vnNgay(Date.now
  const bt=baoTuan();if(bt.length)l.push('','7 ngày qua, từng phần:',...bt.map(r=>`- ${TP[r.k][1]}: tự làm đúng ${r.tu}/${r.n}${r.nhanh?`, đúng nhưng quá nhanh ${r.nhanh}`:''}${r.xem?`, đúng nhờ mở lý thuyết ${r.xem}`:''}${r.trong?`, bỏ trống hoặc chịu ${r.trong}`:''}${r.go[1]?`, sau chữa đúng ${r.go.join('/')}`:''}${r.lai[1]?`, kiểm tra lại đúng ${r.lai.join('/')}`:''}`));
  l.push('','Các buổi gần đây:');for(const b of S.ses.slice(-14)){const n=ngheo(b);l.push(`- ${vnNgay(b.start)} ${gio(b.start)} ${TENB[b.kind]} ${SUB[b.sub]||''}: ${phut(b.act)} phút, ${demB(b)}${chuaTB(b)}, rời màn hình ${n.rn} lần, nghi đoán nhanh ${n.doan}${b.diem!=null?`, thử thách ${b.diem}/20`:''}${b.diemthi!=null?`, thi thử ${F(b.diemthi,2)} điểm`:''}${b.tam&&b.tam!=='thuong'?`, đầu buổi báo ${b.tam==='met'?'hơi mệt':'sung sức'}`:''}${b.giay?.length?`, bài viết tay ${b.giay.map(g=>phut(g.ms)+' phút').join(' + ')}`:''}`+(b.done?'':' (bỏ dở)'));b.chg.filter(c=>c.tu).forEach(c=>l.push(`    ${TP[c.t][1]}: ${c.tu===c.den?'':BAC[c.tu]+' sang '+BAC[c.den]+', '}${c.vi}`))}
  const tg=thuong();l.push('',`Phần thưởng ${tg.ten} (tính từ ${vnNgay(S.bat)}):`,...tg.cac.map(c=>`- ${c.ten}: ${c.co}${c.nguoc?'':'/'+c.can}${c.tung>c.co?`, từng lên ${c.tung}`:''}${c.dat?' (đạt)':''}`));const cb=canhBao();if(cb.length)l.push('','Cần chú ý:',...cb.map(x=>'- '+x));return l.join('\n')};
+
+/* Câu trả lời mẫu, dùng khi tự kiểm tra */
+const traDung=x=>x.kind==='tn'?x.dung:x.kind==='go'?x.a[0]:x.kind==='tu'?(()=>{const t=x.tu,c=gonChu(x.a[0]);const di=da=>{if(da.length===t.length)return gonChu(da.map(i=>t[i]).join(' '))===c?da:null;for(let i=0;i<t.length;i++){if(da.includes(i))continue;const u=gonChu([...da,i].map(j=>t[j]).join(' '));if(c.startsWith(u)){const k=di([...da,i]);if(k)return k}}return null};return di([])})():x.kind==='ds'?x.b.map(b=>!!b[1]):x.kind==='gh'?x.b.map(b=>x.phai.indexOf(b[1])):x.kind==='xep'?x.b.map((_,i)=>i):x.a.map(a=>phang(String(a).replace('.',',')));
+const traSai=x=>x.kind==='tn'?x.op.find(y=>y!==x.dung):x.kind==='go'?'zzz':x.kind==='tu'?x.tu.map((_,i)=>i):x.kind==='ds'?x.b.map((b,i)=>i?!!b[1]:!b[1]):x.kind==='gh'?(v=>[v[1],v[0],...v.slice(2)])(x.b.map(b=>x.phai.indexOf(b[1]))):x.kind==='xep'?x.xao:x.a.map(()=>'99999');

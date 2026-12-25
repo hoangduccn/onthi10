@@ -1,7 +1,7 @@
 /* Các lỗi từng bị chỉ ra khi đánh giá bản 3.0. Mỗi lỗi giữ một phép thử để không quay lại */
 const N=require('./nap');let hong=0;const dat=(t,c,x)=>{console.log((c?'  đạt   ':'  HỎNG  ')+t+(c||x===undefined?'':' → '+JSON.stringify(x)));if(!c)hong++};
 const moi=(ngayTruoc=1)=>{const s=N.vaS(N.moi());s.bat=Date.now()-ngayTruoc*N.NG;s.test={toan:1,anh:1,van:1};N.dat(s);return N.lay().S};
-const dung=q=>q.kind==='tn'?q.dung:q.kind==='so'?q.a.map(String):q.b.map((_,i)=>i),sai=q=>q.kind==='tn'?q.op.find(o=>o!==q.dung):q.kind==='so'?q.a.map(()=>'99999'):q.xao;
+const dung=q=>q.kind==='so'?q.a.map(String):N.traDung(q),sai=N.traSai;
 const lam=(ds,f)=>ds.map((q,i)=>{const v=f(q,i);return Object.assign(q,{v,vt:v===null||q.kind!=='tn'?-1:q.op.indexOf(v),ms:3e4,msc:v===null?undefined:25000,doi:v===null?[]:[v],at:Date.now()})});
 const buoi=(sub,n,f,o={})=>{const b=N.taoBuoi('bai',sub);b.id='t'+Math.random();const k=N.nopLuot(b,{ds:lam(N.soanDe(sub,n,{doc:0}),f)},o);return{b,k}};
 const lay=()=>N.lay().S,soBuoi=()=>N.thuong().cac.at(-1).co;
