@@ -1,6 +1,6 @@
 /* ===== Dữ liệu chung ===== */
 /* Phần lõi: dữ liệu, soạn bài, chấm, tự đánh giá, phần thưởng. Không đụng tới màn hình. */
-const KEY='onthi10.v1',PB='3.1';
+const KEY='onthi10.v1',PB='3.2';
 const SUB={toan:'Toán',anh:'Tiếng Anh',van:'Ngữ văn'};
 const TP={can:['toan','Căn thức, rút gọn',1],he:['toan','Hệ phương trình',1],bpt:['toan','Phương trình, bất phương trình',1],thucte:['toan','Toán thực tế lập hệ',1],lg:['toan','Hệ thức lượng',1],tron:['toan','Đường tròn, tiếp tuyến',1],
 pt2:['toan','Phương trình bậc hai, Viète',0],hamso:['toan','Hàm số y = ax²',0],gnt:['toan','Góc nội tiếp, tứ giác nội tiếp',0],khoi:['toan','Trụ, nón, cầu',0],tk:['toan','Thống kê, xác suất',0],
@@ -18,7 +18,7 @@ const bamSo=s=>parseInt(s.split('.').pop().slice(-6),36)||0;
 /* ===== Trạng thái, lưu trên máy ===== */
 let S=null,luuDuoc=true;
 const SO0={toan:15,phuAnh:15,anh:45,phuToan:6,van:20,vanAnh:10};
-const moi=()=>({v:3,noi:[],luat:0,tin:0,docno:[],chot:null,made:Date.now(),admin:null,ten:'',cfg:{so:{...SO0},show:45,show1:35,max:70,khoa:15,quota:{toan:1,anh:2,van:1,viet:1,thu:1},on:Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,!!v[2]])),reward:'GAN V100 MagLev',moc:{thu:16,lan:2,len:5,hong:1,buoi:22,luc:70}},tp:Object.fromEntries(Object.keys(TP).map(k=>[k,{lv:2,h:[],last:0,ms:null}])),test:{},seen:{},wrong:[],ses:[],cur:null,ev:[],rec:{chuoi:0,thu:0},exp:0,upd:[],bat:0,trao:0});
+const moi=()=>({v:3,noi:[],luat:0,tin:0,docno:[],chot:null,dotcu:[],made:Date.now(),admin:null,ten:'',cfg:{so:{...SO0},show:45,show1:35,max:70,khoa:15,quota:{toan:1,anh:2,van:1,viet:1,thu:1},on:Object.fromEntries(Object.entries(TP).map(([k,v])=>[k,!!v[2]])),reward:'GAN V100 MagLev',moc:{thu:16,lan:2,len:5,hong:1,buoi:22,luc:70}},tp:Object.fromEntries(Object.keys(TP).map(k=>[k,{lv:2,h:[],last:0,ms:null}])),test:{},seen:{},wrong:[],ses:[],cur:null,ev:[],rec:{chuoi:0,thu:0},exp:0,upd:[],bat:0,trao:0});
 const batDauMoi=t=>{const d=new Date(t),n=(d.getDay()+6)%7;return n===0?dauNgay(t):congNgay(dauTuan(t),7)};
 /* Mở dữ liệu cũ: giữ nguyên tiến độ, chuyển sang cách học 45 phút */
 /* Buổi bố mẹ làm thử ngày 25/12 lẫn vào dữ liệu của con: gỡ ra khi khôi phục từ bản cũ */
@@ -70,7 +70,7 @@ const layTheoId=id=>{const g=G.find(x=>x.id===id);if(g)return sinh(g);const x=KH
 const chonCau=(t,lv,o={})=>{const tranh=new Set(o.tranh||[]);const toan=TP[t][0]==='toan';
  let ds=KHO.filter(x=>x.t===t&&!(x.xep&&o.khongXep)&&(toan||!!x.de===!!o.thu));if(!ds.length)ds=KHO.filter(x=>x.t===t&&!(x.xep&&o.khongXep));
  if(toan)ds=ds.concat(G.filter(g=>g.t===t));
- let c=ds.filter(x=>!tranh.has(x.id));if(!c.length&&o.chat)c=KHO.filter(x=>x.t===t&&!x.xep&&!tranh.has(x.id));if(!c.length&&!o.chat)c=ds;if(!c.length)return null;
+ let c=ds.filter(x=>!tranh.has(x.id));if(!c.length&&o.chat)c=KHO.filter(x=>x.t===t&&!x.xep&&!tranh.has(x.id));if(!c.length&&!o.chat&&!o.het)c=ds;if(!c.length)return null;
  const mark=x=>Math.abs(x.lv-lv)*1.6+(x.lv>lv?.1:0)+(x.f?(S.seen[x.id]||0)*.35:(S.seen[x.id]||0)*6)+Math.random()*.6;
  const b=c.map(x=>[mark(x),x]).sort((p,q)=>p[0]-q[0])[0][1];return b.f?sinh(b):chuanTN(b)};
 /* bài đọc điền chỗ trống và bài đọc trả lời câu hỏi là hai kĩ năng khác nhau */
@@ -80,6 +80,9 @@ const chonDoc=(t,lv,tranh=[],loai)=>{let c=DOC.filter(d=>d.t===t&&!tranh.include
 /* u: đơn vị của đề. Chỉ nhận số trần, hoặc số kèm đúng đơn vị đó */
 const dvGon=u=>String(u||'').toLowerCase().replace(/\s+/g,'').replace('²','2').replace('³','3').replace('độ','°');
 const docSo=(s,u)=>{s=String(s).trim().replace(/−|–/g,'-').replace(/\s+/g,'');const dv=dvGon(s.replace(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/,''));if(dv){if(dv!==dvGon(u))return null;s=s.match(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/)?.[0]||''}s=s.replace(',','.');const m=s.match(/^([+-]?\d+(?:\.\d+)?)(?:\/([+-]?\d+(?:\.\d+)?))?$/);if(!m)return null;const v=+m[1]/(m[2]?+m[2]:1);return Number.isFinite(v)?{v,le:(s.split('.')[1]||'').length,ps:!!m[2]}:null};
+/* Có con số nhưng ghi sai đơn vị thì vẫn là có làm. Chữ vô nghĩa, ô thiếu, mẫu số 0 thì coi như bỏ trống */
+const voNghia=(q,v)=>q.kind==='so'&&Array.isArray(v)&&v.some(z=>!docSo(z,q.u)&&!docSo((String(z).trim().replace(/−|–/g,'-').replace(/\s+/g,'').match(/^[+-]?[\d.,]+(\/[+-]?[\d.,]+)?/)||[''])[0]));
+const coTL=x=>x.v!==null&&x.v!=='(chịu)'&&!voNghia(x,x.v);
 const cham=(q,v)=>{if(q.kind==='tn')return v===q.dung;if(q.kind==='xep')return chamXep(q,v);return q.a.every((a,i)=>{const x=docSo(v[i],q.u);if(!x)return false;const d=Math.abs(x.v-a);if(d<=(q.tol||1e-6))return true;const tron4=Math.abs(a*1000-Math.round(a*1000))>1e-6;return tron4&&!x.ps&&x.le>=2&&d<=.5*10**-x.le+1e-9})};
 const dapAn=q=>q.kind==='tn'?q.dung:q.kind==='xep'?q.b.map((b,i)=>`(${i+1}) ${b}`).join('\n'):q.a.map((a,i)=>{let t=F(a);if(Math.abs(a*1000-Math.round(a*1000))>1e-6)for(let m=2;m<=2000;m++)if(Math.abs(a*m-Math.round(a*m))<1e-9){t=fr(Math.round(a*m),m);break}return(q.lb?q.lb[i]+' ':'')+t}).join(';  ')+(q.u?' '+q.u:'');
 const nguongDoan=q=>q.kind==='xep'?6000:q.kind==='so'?2500+q.q.length*12:Math.min(9000,1300+(q.q.length+q.op.join('').length)*11);
@@ -94,9 +97,10 @@ const xetBac=()=>{const ra=[];for(const[k,T]of Object.entries(S.tp)){const w=T.h
  else if(s/n<.5){if(T.lv>1){ra.push({t:k,tu:T.lv,den:T.lv-1,vi});T.lv--;T.h=[]}T.ms=null;T.tom=1}}return ra};
 const HEN=[3,7,21];
 const soSai=(q,ok,moiSai)=>{if(q.p)return;const i=S.wrong.findIndex(w=>w.id===q.id);if(i<0){if(!ok&&moiSai)S.wrong.push({id:q.id,t:q.t,lv:q.lv,st:0,due:congNgay(Date.now(),HEN[0]),n:1});return}const w=S.wrong[i];if(ok){if(w.due>Date.now())return;w.st++;if(w.st>=HEN.length)S.wrong.splice(i,1);else w.due=congNgay(Date.now(),HEN[w.st])}else{w.st=0;w.n++;w.due=congNgay(Date.now(),HEN[0])}};
+const hongOn=(t,b)=>{const T=S.tp[t];T.ms=null;T.h=[];b.chg.push({t,tu:4,den:4,vi:'ôn lại bị sai, đưa trở lại lịch học'})};
 /* ===== Kế hoạch tuần ===== */
 const TENB={dauvao:'Kiểm tra đầu vào',bai:'Bài hôm nay',viet:'Viết ra giấy',thu:'Thử thách cuối tuần',thithu:'Thi thử'};
-const xongTuan=(t=Date.now())=>S.ses.filter(s=>s.done&&!s.them&&!s.huy&&duSuc(s)&&dauTuan(s.start)===dauTuan(t));
+const xongTuan=(t=Date.now())=>S.ses.filter(s=>s.done&&!s.them&&!s.huy&&nhanB(s)&&dauTuan(s.start)===dauTuan(t));
 const khoa=s=>s.kind==='viet'?'viet':s.kind==='thu'?'thu':s.sub;
 const nhiemVu=()=>{const x=xongTuan(),dem=k=>x.filter(s=>khoa(s)===k).length,q=S.cfg.quota,ra=[];
  for(const s of['toan','anh','van'])if(dem(s)<q[s])ra.push(S.test[s]?{kind:'bai',sub:s}:{kind:'dauvao',sub:s});
@@ -117,8 +121,10 @@ const soanDe=(sub,n,o={})=>{const now=Date.now(),ds=[],da=new Set(o.tranh||[]);c
  const dt=sub==='anh'?'a_doc':sub==='van'?'v_doc':null,bai=[];if(dt&&S.cfg.on[dt])for(let i=0,c=o.doc??(n>=30?2:n>=15&&sub==='van'?2:0);i<c;i++){const j=S.docno.findIndex(y=>y.t===dt&&y.due<=now),no=j<0?null:S.docno.splice(j,1)[0],d=chonDoc(dt,no?no.lv:S.tp[dt].lv,bai.map(x=>x.id).concat(no?no.id:[]),no?.loai);if(d)bai.push(d)}
  const con=n-ds.length-bai.reduce((s,d)=>s+d.q.length,0);
  const c=moC(sub).filter(t=>t!==dt).map(t=>{const T=S.tp[t],ngh=T.last?Math.min(10,(now-T.last)/NG):6;return[(4-T.lv)*.9+ngh*.25+(T.h.length>0&&T.h.length<8?1.2:0)-(T.ms?4:0)+Math.random()*.7,t]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
- const ts=c.slice(0,sub==='toan'?(n>=11?3:2):sub==='anh'?(n>=30?7:4):3);for(let i=0;i<con&&ts.length;i++){const t=ts[i%ts.length],lv=Math.min(4,S.tp[t].lv+(Math.random()<.2?1:0));const q=chonCau(t,lv,{tranh:[...da],khongXep:ds.filter(x=>x.kind==='xep').length>=2});them(q,'bài chính')}
+ const ts=c.slice(0,sub==='toan'?(n>=11?3:2):sub==='anh'?(n>=30?7:4):3);const du=c.slice(ts.length);for(let i=0,n0=0;n0<con&&ts.length;){const t=ts[i%ts.length],lv=Math.min(4,S.tp[t].lv+(Math.random()<.2?1:0)),q=chonCau(t,lv,{tranh:[...da],het:1,khongXep:ds.filter(x=>x.kind==='xep').length>=2});if(them(q,'bài chính')){n0++;i++}else{/* phần này hết câu: nhường chỗ cho phần khác đang mở */const j=ts.indexOf(t);du.length?ts.splice(j,1,du.shift()):ts.splice(j,1);if(ts.length)i%=ts.length}}
  let ra=tron(ds);if(o.met){const k=Math.ceil(ra.length/3);ra.sort((a,b)=>a.lv-b.lv);ra=[...ra.slice(0,k),...tron(ra.slice(k))]}for(const d of bai)d.q.forEach((q,i)=>ra.push({...cauMoi(chuanTN(q),'đọc hiểu'),doc:1,so:`${i+1}/${d.q.length}`}));return ra};
+/* Số câu nhiều nhất một buổi giao được với các phần đang mở */
+const toiDa=sub=>{const cu=S;S=structuredClone(S);S.wrong=[];try{return soanDe(sub,400).length}finally{S=cu}};
 const taoBuoi=(kind,sub,them,tuLuyen)=>{const b={id:'b'+Date.now().toString(36),no:S.ses.length+1,kind,sub,them:!!them,start:Date.now(),end:0,act:0,away:[],idle:[],nghi:0,ans:[],bo:[],chg:[],done:false};const dem=k=>S.ses.filter(s=>s.kind===k&&s.done).length,P=[];
  const de=(sub,k,ten)=>P.push({k:'de',sub,ten,pha:'lam',L:null,n:k});
  if(kind==='dauvao'){const ts=tron(moC(sub).filter(t=>!/_doc$/.test(t)));P.push({k:'do',sub,pha:'lam',r:0,ts:ts.map(t=>({t,r:[]})),L:null})}
@@ -137,70 +143,100 @@ const deThiAnh=()=>{const ra=[],da=new Set(),con=(t,re,n,lv=[2,3,4])=>{const c=t
  bai=(loc,n)=>{const d=tron(DOC.filter(x=>x.t==='a_doc'&&loc(x)&&x.q.length>=n)).sort((a,b)=>(S.seen[a.q[0].id]||0)-(S.seen[b.q[0].id]||0))[0];d.q.slice(0,n).forEach((q,i)=>ra.push({...cauMoi(chuanTN(q),'thi thử'),doc:1,so:`${i+1}/${n}`}))};
  con('a_am',/phát âm/,2);con('a_am',/trọng âm/,2);con('a_thi',0,2);con('a_cau',0,1,[3]);con('a_vf',0,2);con('a_tv',0,2,[3,4]);con('a_gt',0,1);con('a_gt',DANGTHI.bien,2);bai(d=>/^tb/.test(d.id),4);con('a_viet',DANGTHI.sap,1,[3]);con('a_viet',DANGTHI.hoan,1,[3]);bai(d=>/^dt/.test(d.id),6);bai(d=>/^dh/.test(d.id),6);bai(d=>/^ch/.test(d.id),4);con('a_viet',DANGTHI.gan,2);con('a_viet',DANGTHI.goi,2);return ra};
 /* Đo sức: mỗi lượt mỗi phần một câu, nộp xong mới chọn độ khó lượt sau */
-const luotDo=(p,b)=>{const da=b.ans.map(a=>a.id);if(p.r<3)return luot(p.ts.map(T=>cauMoi(chonCau(T.t,bacTest(T.r),{tranh:da,khongXep:1}),'đầu vào')));const dt=p.sub==='anh'?'a_doc':p.sub==='van'?'v_doc':null;if(p.r===3&&dt&&S.cfg.on[dt]){const d=chonDoc(dt,2);if(d)return luot(d.q.map((q,i)=>({...cauMoi(chuanTN(q),'đầu vào'),doc:1,so:`${i+1}/${d.q.length}`})))}return null};
+const luotDo=(p,b)=>{const da=b.ans.map(a=>a.id);if(p.r<3)return luot(p.ts.map(T=>cauMoi(chonCau(T.t,bacTest(T.r),{tranh:da,khongXep:1}),'đầu vào')));const dt=p.sub==='anh'?'a_doc':p.sub==='van'?'v_doc':null;if(p.r===3&&dt&&S.cfg.on[dt]){const d=chonDoc(dt,2);if(d)return luot(d.q.map((q,i)=>({...cauMoi(chuanTN(q),'đầu vào'),doc:1,so:`${i+1}/${d.q.length}`})))}return canKiem(b)?soanKiem(b):null};
 /* Lượt gỡ: cùng dạng vừa sai, đề khác */
 const soanGo=(sai,b,toi)=>{const co=new Set(),da=b.ans.map(a=>a.id),ra=[];for(const x of sai){if(x.p||x.kind==='xep')continue;const ten=cachGiai(x).ten,k=x.t+ten;if(co.has(k)||ra.length>=toi)continue;co.add(k);const g=G.find(y=>y.id===x.id);let q;if(g)q=sinh(g);else{const c=KHO.filter(y=>y.t===x.t&&!y.xep&&!y.de&&!da.includes(y.id)&&!ra.some(z=>z.id===y.id)&&cachGiai({...y,dung:y.op[0]}).ten===ten).sort((p,q)=>(S.seen[p.id]||0)-(S.seen[q.id]||0)||Math.abs(p.lv-x.lv)-Math.abs(q.lv-x.lv))[0];q=c?chuanTN(c):chonCau(x.t,x.lv,{khongXep:1,tranh:[...da,...ra.map(z=>z.id)]})}if(q)ra.push(cauMoi(q,'gỡ lại'))}return ra};
+/* Kiểm lại: từ 40% câu trả lời nhanh bất thường thì cuối buổi hỏi thêm 5 câu mới, đúng 4 thì công nhận cả buổi */
+const SOKC=5,DATKC=4;
+const voi=b=>{const a=chinh(b).filter(coLam);return a.length>=8&&a.filter(x=>x.nhanh).length/a.length>=.4};
+const canKiem=b=>/^(bai|dauvao)$/.test(b.kind)&&!b.them&&!b.kl&&voi(b);
+const soanKiem=b=>{const da=b.ans.map(a=>a.id),n=tron(chinh(b).filter(a=>a.nhanh&&!/_doc$/.test(a.t))),ts=[...new Set(n.map(a=>a.t))],ds=[];if(!ts.length)ts.push(...moC(b.sub).filter(t=>!/_doc$/.test(t)));for(let i=0;ds.length<SOKC&&i<40;i++){const t=ts[i%ts.length],q=chonCau(t,Math.max(2,S.tp[t].lv),{khongXep:1,het:1,tranh:[...da,...ds.map(z=>z.id)]});if(q)ds.push(cauMoi(q,'kiểm lại'))}return{...luot(ds),kc:1}};
 const bacTest=r=>{const o=r.map(x=>x.ok);if(!o.length)return 2;if(o.length===1)return o[0]?3:1;return o[0]?(o[1]?4:3):(o[1]?2:1)};
 const ketTest=r=>{const[a,b,c]=r.map(x=>x.ok);return a?(b?(c?4:3):(c?3:2)):(b?(c?2:1):1)};
 const traLoiChu=x=>x.v===null?'(bỏ trống)':x.v==='(chịu)'?'(chịu)':x.kind==='xep'?'thứ tự '+x.v.map(i=>i+1).join(' – '):phang([].concat(x.v).join('; '));
 /* Nộp một lượt: chấm hết, ghi nhật ký, trả về câu sai để chữa.
    het: hết giờ, câu trống coi là chưa kịp làm. du: đề thi và thử thách, luôn giữ đủ mẫu số, câu trống chỉ mất điểm chứ không tính là yếu phần đó */
+const PHU=/^(gỡ lại|kiểm lại)$/;
 const nopLuot=(b,L,o={})=>{o={du:/^(thu|thithu)$/.test(b.kind),...o};const tu=b.ans.length,sai=[],on={};let day=0,vt=-1,c=0;
- for(const x of L.ds){const trong=x.v===null,chua=trong&&!!o.du;if(trong&&o.het&&!o.du){b.bo.push({id:x.id,t:x.t,at:Date.now(),vi:'hết giờ',ms:Math.round(x.ms)});continue}
+ for(const x of L.ds){let go='';if(voNghia(x,x.v)){go=x.v.join('; ');x.v=null}const trong=x.v===null,chua=trong&&!!o.du;if(trong&&o.het&&!o.du){b.bo.push({id:x.id,t:x.t,at:Date.now(),vi:'hết giờ',ms:Math.round(x.ms)});continue}
   const co=x.v!==null&&x.v!=='(chịu)',ok=co&&cham(x,x.v);if(x.kind==='tn'&&co){day=x.vt>=0&&x.vt===vt?day+1:1;vt=x.vt}else{day=0;vt=-1}
-  const r={at:x.at||Date.now(),id:x.id,t:x.t,lv:x.lv,m:x.mode,q:phang(x.q).slice(0,260),a:traLoiChu(x),dung:phang(dapAn(x)),ok,ms:Math.round(x.ms)};if(x.msc!=null)r.chon=Math.round(x.msc);if(x.kind==='xep')r.xep=1;if(trong)r.trong=1;
+  const r={at:x.at||Date.now(),id:x.id,t:x.t,lv:x.lv,m:x.mode,q:phang(x.q).slice(0,260),a:traLoiChu(x),dung:phang(dapAn(x)),ok,ms:Math.round(x.ms)};if(x.msc!=null)r.chon=Math.round(x.msc);if(x.kind==='xep')r.xep=1;if(trong)r.trong=1;if(go)r.go=go.slice(0,60);
   if(co&&x.msc!=null&&x.msc<nguongDoan(x))r.nhanh=1;if(x.kind==='tn'&&co&&day>=6&&x.msc!=null&&x.msc<8000)r.lap=1;
   if(co&&!ok){const l=x.kind==='so'?doanLoi(x,[].concat(x.v)):'';if(l)r.loi=l;if(r.nhanh)r.doan=1}
   if(!co)r.ld=x.v===null?'Bỏ trống':'Không biết cách làm';if(x.xem)r.xem=1;if(x.doc)r.doc=1;if(x.sr)r.sr=1;
   if(x.doi.length>1&&x.kind!=='xep'){r.doi=x.doi.slice(-6).map(v=>x.kind==='xep'&&Array.isArray(v)?v.map(i=>i+1).join('–'):phang([].concat(v).join('; ')));const d0=x.doi[0]!=='(chịu)'&&cham(x,x.doi[0]);r.dk=d0===ok?(ok?'':'sai sang sai'):ok?'sai sang đúng':'đúng sang sai'}
   if(!chua||x.ms>0)S.seen[x.id]=(S.seen[x.id]||0)+1;const ng=x.doc||x.kind==='xep'?Infinity:tocDo(TP[x.t][0]);r.cham=ng===Infinity?1e12:ng;
-  if(b.kind==='dauvao'){if(!ok)soSai(x,false,true)}else if(!chua){soSai(x,ok,true);if(x.mode==='ôn lại')(on[x.t]??=[]).push(ok);else if(x.mode!=='gỡ lại')ghiDiem(r,b.id)}
+  if(!co&&!chua)(b.tre??=[]).push({id:x.id,t:x.t,lv:x.lv,m:x.mode,...(x.p?{p:1}:{})});else if(b.kind==='dauvao'){if(!ok)soSai(x,false,true)}else if(!chua){soSai(x,ok,true);if(x.mode==='ôn lại')(on[x.t]??=[]).push(ok);else if(!PHU.test(x.mode))ghiDiem(r,b.id)}
   if(nghi1(r)>ng)r.lau=1;delete r.cham;if(o.phu)r.phu=1;b.ans.push(r);if(!ok)sai.push({i:b.ans.length-1,id:x.id,t:x.t,lv:x.lv,q:x.q,s:x.s,d:dapAn(x),dung:x.dung,ten:x.ten,p:x.p,kind:x.kind,hinh:x.hinh,b:x.b,...(trong?{trong:1}:{})});
   c=ok?c+1:0;if(c>S.rec.chuoi&&b.kind!=='dauvao')S.rec.chuoi=c}
- for(const[t,a]of Object.entries(on)){const T=S.tp[t];if(!T.ms)continue;if(a.every(Boolean)){T.ms.st=Math.min(2,T.ms.st+1);T.ms.due=congNgay(Date.now(),HEN[T.ms.st])}else{T.ms=null;T.h=[];b.chg.push({t,tu:4,den:4,vi:'ôn lại bị sai, đưa trở lại lịch học'})}}
- soDoc(b.ans.slice(tu));sai.sort((x,y)=>(x.trong||0)-(y.trong||0));const tong=b.ans.length-tu;return{dung:tong-sai.length,tong,sai,trong:sai.filter(x=>x.trong).length,bo:L.ds.length-tong}};
+ for(const[t,a]of Object.entries(on)){const T=S.tp[t];if(!T.ms)continue;if(a.every(Boolean)){T.ms.st=Math.min(2,T.ms.st+1);T.ms.due=congNgay(Date.now(),HEN[T.ms.st])}else hongOn(t,b)}
+ soDoc(b.ans.slice(tu));sai.sort((x,y)=>(x.trong||0)-(y.trong||0));const tong=b.ans.length-tu;if(L.kc)b.kl=tong-sai.length>=DATKC?'đạt':'chưa đạt';return{dung:tong-sai.length,tong,sai,trong:sai.filter(x=>x.trong).length,bo:L.ds.length-tong}};
 /* Bài đọc sai từ 40% số câu: ba hôm sau giao một bài khác cùng kiểu */
 const soDoc=a=>{const g={};for(const r of a)if(r.doc&&!r.trong)(g[r.id.slice(0,r.id.lastIndexOf('.'))]??=[]).push(r);for(const[id,x]of Object.entries(g)){const d=DOC.find(y=>y.id===id);if(!d||x.filter(r=>!r.ok).length/x.length<.4)continue;S.docno=S.docno.filter(y=>!(y.t===d.t&&y.loai===loaiDoc(d))).concat({id,t:d.t,loai:loaiDoc(d),lv:d.lv,due:congNgay(Date.now(),3)})}};
-const ketDo=(b,p)=>{if(!duSuc(b)){b.huy=1;return}for(const T of p.ts){if(!T.r.length)continue;const lv=ketTest(T.r),t=S.tp[T.t];t.lv=t.tested=t.goc=lv;t.last=Date.now();if(lv===1)t.tom=1;b.chg.push({t:T.t,tu:0,den:lv,vi:`đầu vào: đúng ${T.r.filter(x=>x.ok).length}/${T.r.length} câu`})}
+const ketDo=(b,p)=>{if(!duSuc(b)||b.kl==='chưa đạt'){b.huy=1;return}for(const T of p.ts){if(!T.r.length)continue;const lv=ketTest(T.r),t=S.tp[T.t];t.lv=t.tested=t.goc=lv;t.last=Date.now();if(lv===1)t.tom=1;b.chg.push({t:T.t,tu:0,den:lv,vi:`đầu vào: đúng ${T.r.filter(x=>x.ok).length}/${T.r.length} câu`})}
  if(p.dr?.length){const t=p.sub==='anh'?'a_doc':'v_doc',n=p.dr.filter(Boolean).length,k=n/p.dr.length,lv=k>=.8?3:k>=.5?2:1,T=S.tp[t];T.lv=T.tested=T.goc=lv;T.last=Date.now();b.chg.push({t,tu:0,den:lv,vi:`đầu vào: đúng ${n}/${p.dr.length} câu`})}S.test[b.sub]=Date.now()};
-const ketBuoi=(b,vi)=>{b.end=Date.now();b.done=true;b.vi=vi;if(b.start>=hanThuong())chotThuong();locNhanh(b);if(b.kind!=='dauvao')b.chg.push(...xetBac());for(const k of moC('toan').concat(moC('anh'),moC('van')))if(S.tp[k].goc==null&&S.tp[k].last)S.tp[k].goc=S.tp[k].lv;delete b.e;S.ses.push(b);S.cur=null;soatChot();luu()};
+const ketBuoi=(b,vi)=>{b.end=Date.now();b.done=true;b.vi=vi;b.giao=giaoB(b);b.luc0=S.cfg.moc.luc;tinhTre(b);locNhanh(b);if(b.kind!=='dauvao')b.chg.push(...xetBac());for(const k of moC('toan').concat(moC('anh'),moC('van')))if(S.tp[k].goc==null&&S.tp[k].last)S.tp[k].goc=S.tp[k].lv;delete b.e;S.ses.push(b);S.cur=null;soatChot();luu()};
 /* ===== Phần thưởng: 4 điều kiện, tính từ ngày bắt đầu, 4 tuần + 2 tuần gia hạn ===== */
-const chinh=b=>b.ans.filter(a=>a.m!=='gỡ lại'),coLam=a=>!a.trong&&!/^\((bỏ trống|chịu)\)$/.test(a.a);
-/* Có làm thật không: tính trên câu giao lần đầu, bỏ vòng gỡ. Câu hết giờ mà đã mở xem đủ 15 giây thì vẫn nằm trong mẫu số */
-const noLuc=b=>{const a=chinh(b),h=(b.bo||[]).filter(x=>x.vi==='hết giờ'),co=a.filter(coLam).length,tong=a.length+h.filter(x=>(x.ms||0)>=15000).length;return{co,tong,giao:a.length+h.length,tl:tong?co/tong:0}};
+const chinh=b=>b.ans.filter(a=>!PHU.test(a.m)),coLam=a=>!a.trong&&!/^\((bỏ trống|chịu)\)$/.test(a.a);
+/* Có làm thật không: tính trên toàn bộ câu giao lần đầu của cả buổi, kể cả câu chưa mở và phần chưa tới lượt. Vòng gỡ và kiểm lại không tính */
+const giaoB=b=>{const da=chinh(b).length+(b.bo||[]).filter(x=>x.vi==='hết giờ').length,kh=(b.e?.phan||[]).filter(p=>p.k==='de'&&!p.kc).reduce((s,p)=>s+(p.sl??p.L?.ds.length??(p.n?soCau(p.n):0)),0);return Math.max(da,b.giao||0,kh)};
+const noLuc=b=>{const co=chinh(b).filter(coLam).length,tong=giaoB(b);return{co,tong,tl:tong?co/tong:0}};
 /* Đo sức cho phép báo chịu nhiều hơn, vì chịu là câu trả lời thật thà */
-const mucLuc=b=>(b.kind==='dauvao'?Math.min(50,S.cfg.moc.luc):S.cfg.moc.luc)/100;
-const duSuc=b=>{if(b.kind==='viet')return true;const n=noLuc(b);if(!n.giao)return b.kind==='thithu';return n.co>=Math.min(8,n.giao)&&n.tl>=mucLuc(b)-1e-9};
+const mucLuc=b=>(b.kind==='dauvao'?Math.min(50,S.cfg.moc.luc):b.luc0??S.cfg.moc.luc)/100;
+const canLam=b=>Math.ceil(giaoB(b)*mucLuc(b)-1e-9);
+const duSuc=b=>{if(b.kind==='viet')return true;const n=noLuc(b);if(!n.tong)return b.kind==='thithu';return n.co>=Math.min(8,n.tong)&&n.co>=canLam(b)};
+/* Buổi được công nhận trong lịch tuần: đủ câu, và nếu làm quá nhanh thì đã qua vòng kiểm lại */
+const nhanB=b=>duSuc(b)&&b.kl!=='chưa đạt';
 const buaB=b=>{const a=chinh(b);return a.length>=8&&a.filter(x=>x.doan||x.lap).length/a.length>=.25};
-/* Buổi có từ 40% câu trả lời nhanh bất thường: câu đúng mà quá nhanh chưa dùng để lên bậc, gặp lại rồi mới tính */
-const locNhanh=b=>{const a=chinh(b).filter(coLam);if(a.length<8||a.filter(x=>x.nhanh).length/a.length<.4)return;b.voi=1;for(const T of Object.values(S.tp))T.h=T.h.filter(y=>!(y.s===b.id&&y.nh))};
-const hopLe=b=>b.done&&!b.them&&!b.huy&&!buaB(b)&&duSuc(b)&&(b.kind!=='viet'||!!b.duyet);
-const hanThuong=()=>congNgay(S.bat,42);
-/* Bậc các phần thay đổi theo từng buổi, nên hết hạn thì chụp lại một lần. Bài làm sau hạn không đổi kết quả đợt cũ */
-const chiSo=()=>{const co=Object.keys(TP).filter(k=>S.cfg.on[k]&&S.tp[k].goc!=null);return{len:co.filter(k=>Math.max(S.tp[k].dinh||0,S.tp[k].lv)>S.tp[k].goc).length,giu:co.filter(k=>S.tp[k].lv>S.tp[k].goc).length,hong:co.filter(k=>S.tp[k].lv===1).length,du3:!!(S.test.toan&&S.test.anh&&S.test.van)}};
-const chotThuong=()=>{if(S.chot?.bat!==S.bat)S.chot={bat:S.bat,at:Date.now(),...chiSo()}};
-const soatChot=()=>{if(Date.now()>=hanThuong()&&!(S.cur&&S.cur.start<hanThuong()))chotThuong()};
-const thuong=(t=Date.now())=>{const M=S.cfg.moc,het4=congNgay(S.bat,28),het=hanThuong(),x=S.ses.filter(b=>b.start>=S.bat&&b.start<het),{len,giu,hong,du3}=t>=het&&S.chot?.bat===S.bat?S.chot:chiSo();
- const thu=x.filter(b=>b.kind==='thu'&&b.done&&!buaB(b)&&b.diem>=M.thu).length,buoi=x.filter(hopLe).length,cho=x.filter(b=>b.kind==='viet'&&b.done&&!b.duyet).length;
- const cac=[{k:'thu',ten:`Thử thách từ ${M.thu}/20 trở lên`,co:thu,can:M.lan,dv:'lần',dat:thu>=M.lan},{k:'len',ten:'Số phần lên bậc',co:len,giu,can:M.len,dv:'phần',dat:len>=M.len},{k:'hong',ten:`Phần còn 1 vạch, tối đa ${M.hong}`,co:hong,can:M.hong,dv:'phần',nguoc:1,dat:du3&&hong<=M.hong},{k:'buoi',ten:'Buổi học tử tế',co:buoi,can:M.buoi,dv:'buổi',dat:buoi>=M.buoi}];
- return{cac,du:cac.every(c=>c.dat),tuan:t<S.bat?0:Math.floor((dauNgay(t)-S.bat)/(7*NG)+.01)+1,het4,het,cho,qua:t>=het}};
+/* Buổi trả lời quá nhanh mà chưa qua kiểm lại: câu đúng nhanh chưa dùng để lên bậc */
+const locNhanh=b=>{if(!voi(b))return;b.voi=1;if(b.kl==='đạt')return;for(const T of Object.values(S.tp))T.h=T.h.filter(y=>!(y.s===b.id&&y.nh))};
+/* Câu bỏ trống, chịu: chỉ trong buổi được công nhận mới coi là chưa biết */
+const tinhTre=b=>{const d=b.tre||[];delete b.tre;if(b.huy||!b.them&&!duSuc(b))return;for(const x of d){if(PHU.test(x.m)){soSai(x,false,true);continue}soSai(x,false,true);if(b.kind==='dauvao')continue;if(x.m==='ôn lại'){if(S.tp[x.t].ms)hongOn(x.t,b)}else ghiDiem({t:x.t,lv:x.lv,ok:false},b.id)}};
+const hopLe=b=>b.done&&!b.them&&!b.huy&&!buaB(b)&&nhanB(b)&&(b.kind!=='viet'||!!b.duyet);
+const hanThuong=(bat=S.bat)=>congNgay(bat,42),DUYETMUON=7;
+/* Bậc của một phần tại một thời điểm: đi ngược nhật ký lên xuống bậc. Chưa đo lần nào trước lúc đó thì trả về null */
+const doiBac=k=>S.ses.flatMap(b=>(b.chg||[]).filter(c=>c.t===k&&c.tu!==c.den).map(c=>({at:b.start,tu:c.tu,den:c.den})));
+const bacLuc=(k,at)=>{let lv=S.tp[k].lv;for(const c of doiBac(k).reverse()){if(c.at<at)break;lv=c.tu||null;if(!c.tu)break}return lv};
+/* Đầu kỳ: bậc lúc bắt đầu đợt; phần đo sức sau ngày bắt đầu thì lấy kết quả đo làm mốc */
+const dauKy=(k,bat)=>bacLuc(k,bat)??doiBac(k).find(c=>!c.tu)?.den??S.tp[k].lv;
+const chiSo=(bat,het,on)=>{const co=Object.keys(TP).filter(k=>on[k]&&S.tp[k].goc!=null&&bacLuc(k,het)!=null),dau=Object.fromEntries(co.map(k=>[k,dauKy(k,bat)])),cuoi=Object.fromEntries(co.map(k=>[k,bacLuc(k,het)]));
+ const dinh=k=>Math.max(cuoi[k],...doiBac(k).filter(c=>c.at>=bat&&c.at<het&&c.tu).map(c=>c.den));
+ return{dau,cuoi,len:co.filter(k=>cuoi[k]>dau[k]).length,tung:co.filter(k=>dinh(k)>dau[k]).length,hong:co.filter(k=>cuoi[k]===1).length,du3:!!(S.test.toan&&S.test.anh&&S.test.van)}};
+/* Buổi thuộc đợt. Buổi để dành sang hôm sau thì phải xong trước hạn */
+const trongDot=(b,bat,het)=>b.start>=bat&&b.start<het&&(!b.noi||(b.end||0)<het);
+const demDot=(bat,het,M)=>{const x=S.ses.filter(b=>trongDot(b,bat,het));return{thu:x.filter(b=>b.kind==='thu'&&b.done&&!buaB(b)&&b.diem>=M.thu).map(b=>b.id),buoi:x.filter(b=>b.kind!=='viet'&&hopLe(b)).map(b=>b.id),viet:x.filter(b=>b.kind==='viet'&&b.done).map(b=>b.id)}};
+/* Chốt đợt: giữ cả kết quả lẫn điều kiện lúc chốt. Sau đó chỉ còn bài viết tay nộp đúng hạn được duyệt thêm trong 7 ngày */
+const chotThuong=(luc=hanThuong())=>{if(S.chot?.bat===S.bat&&S.chot.moc)return;const M={...S.cfg.moc},on={...S.cfg.on},het=Math.min(luc,hanThuong());S.chot={bat:S.bat,at:Date.now(),het,moc:M,on,reward:S.cfg.reward,...chiSo(S.bat,het,on),...demDot(S.bat,het,M)}};
+const soatChot=()=>{if(Date.now()>=hanThuong()&&!(S.cur&&!S.cur.noi&&S.cur.start<hanThuong()))chotThuong()};
+const vietDuyet=(id,han)=>{const b=S.ses.find(x=>x.id===id);return!!b?.duyet&&b.duyet<han};
+const vietMuon=(id,het)=>{const b=S.ses.find(x=>x.id===id);return!!b?.duyet&&b.duyet>=het};
+const thuong=(t=Date.now())=>{const bat=S.bat,het4=congNgay(bat,28),het=hanThuong(),c=S.chot?.bat===bat&&S.chot.moc?S.chot:null,M=c?.moc||S.cfg.moc,n=c||{...chiSo(bat,het,S.cfg.on),...demDot(bat,het,M)},hd=congNgay(c?c.het:het,DUYETMUON);
+ const v=n.viet.filter(id=>vietDuyet(id,hd)),buoi=n.buoi.length+v.length,cho=n.viet.length-v.length,muon=c?v.filter(id=>vietMuon(id,c.at)).length:0;
+ const chua=t<bat,co=x=>chua?0:x,cac=[{k:'thu',ten:`Thử thách từ ${M.thu}/20 trở lên`,co:co(n.thu.length),can:M.lan,dv:'lần',dat:co(n.thu.length)>=M.lan},{k:'len',ten:'Phần lên bậc và còn giữ được',co:co(n.len),tung:co(n.tung),can:M.len,dv:'phần',dat:co(n.len)>=M.len},{k:'hong',ten:`Phần còn 1 vạch, tối đa ${M.hong}`,co:n.hong,can:M.hong,dv:'phần',nguoc:1,dat:n.du3&&n.hong<=M.hong},{k:'buoi',ten:'Buổi học tử tế',co:co(buoi),can:M.buoi,dv:'buổi',dat:co(buoi)>=M.buoi}];
+ return{cac,du:cac.every(x=>x.dat),tuan:chua?0:Math.floor((dauNgay(t)-bat)/(7*NG)+.01)+1,het4,het,cho,muon,hanDuyet:hd,qua:t>=het,chot:!!c,dau:n.dau,cuoi:n.cuoi,ten:c?.reward??S.cfg.reward}};
+/* Trao thưởng: khóa kết quả ngay lúc đó */
+const traoThuong=()=>{if(!thuong().du)return false;chotThuong(Date.now()+1);S.trao=Date.now();return true};
+/* Đợt mới: cất đợt cũ vào sổ, bậc đầu kỳ tính lại từ ngày bắt đầu mới */
+const moDot=(bat,ten)=>{const g=thuong();S.dotcu.push({bat:S.bat,ten:g.ten,trao:S.trao,cat:Date.now(),het:g.chot?S.chot.het:Date.now(),cac:g.cac.map(({ten,co,can,dat,nguoc})=>({ten,co,can,dat,...(nguoc?{nguoc}:{})}))});S.bat=dauNgay(bat);S.chot=null;S.trao=0;if(ten)S.cfg.reward=ten};
+/* Sửa ngày khi nhập nhầm: chỉ được khi đợt chưa chốt */
+const suaNgay=bat=>{if(S.chot?.moc&&S.chot.bat===S.bat)return false;S.bat=dauNgay(bat);S.chot=null;return true};
 /* ===== Tóm tắt cho người lớn ===== */
 const XEP=k=>{const T=S.tp[k];if(!S.cfg.on[k])return'Chưa mở';if(!T.tested&&!T.last&&T.goc==null)return'Chưa kiểm tra';return T.lv>=3?(xacNhan(k)?'Vững':'Chờ xác nhận'):T.lv===2?'Tạm':'Hổng'};
-/* Vững: 10 câu gần nhất từ bậc 3 tự làm đúng từ 8, trải ít nhất 2 ngày, và có câu làm đúng cách nhau từ 7 ngày. Đọc hiểu cần ít nhất 2 bài */
-const xacNhan=k=>{const a=S.ses.filter(b=>b.kind!=='dauvao').flatMap(b=>b.ans).filter(x=>x.t===k&&x.lv>=3&&x.m!=='gỡ lại'&&!x.trong),tu=x=>x.ok&&!x.xem&&!x.nhanh,w=a.slice(-10),d=a.filter(tu);if(w.length<10||w.filter(tu).length<8||new Set(w.map(x=>ngay(x.at))).size<2||d.at(-1).at-d[0].at<7*NG)return false;return!/_doc$/.test(k)||new Set(w.map(x=>x.id.slice(0,x.id.lastIndexOf('.')))).size>=2};
-const uocLuong=k=>!!S.tp[k].tested&&!S.ses.some(b=>b.kind!=='dauvao'&&b.ans.some(a=>a.t===k&&a.m!=='gỡ lại'));
+/* Vững: 10 câu gần nhất từ bậc 3 tự làm đúng từ 8 câu khác nhau (Toán đổi số thì là câu khác), trải ít nhất 2 ngày, và có câu làm đúng cách nhau từ 7 ngày. Đọc hiểu cần ít nhất 2 bài */
+const xacNhan=k=>{const a=S.ses.filter(b=>b.kind!=='dauvao').flatMap(b=>b.ans).filter(x=>x.t===k&&x.lv>=3&&!PHU.test(x.m)&&!x.trong),tu=x=>x.ok&&!x.xem&&!x.nhanh,w=a.slice(-10),d=a.filter(tu);if(w.length<10||new Set(w.filter(tu).map(x=>x.id+'|'+(x.q||''))).size<8||new Set(w.map(x=>ngay(x.at))).size<2||d.at(-1).at-d[0].at<7*NG)return false;return!/_doc$/.test(k)||new Set(w.map(x=>x.id.slice(0,x.id.lastIndexOf('.')))).size>=2};
+const uocLuong=k=>!!S.tp[k].tested&&!S.ses.some(b=>b.kind!=='dauvao'&&b.ans.some(a=>a.t===k&&!PHU.test(a.m)));
 /* Tách kết quả lần đầu, sau khi chữa và lúc kiểm tra lại */
-const baoTuan=(t=Date.now())=>{const a=S.ses.concat(S.cur?[S.cur]:[]).filter(b=>b.kind!=='dauvao').flatMap(b=>b.ans).filter(x=>t-x.at<7*NG&&x.at<=t),lai=/^(câu từng sai|ôn lại)$/;return Object.keys(TP).map(k=>{const x=a.filter(y=>y.t===k),m=x.filter(y=>y.m!=='gỡ lại'&&!lai.test(y.m)),g=x.filter(y=>y.m==='gỡ lại'),l=x.filter(y=>lai.test(y.m));return{k,n:m.length,tu:m.filter(y=>y.ok&&!y.xem).length,xem:m.filter(y=>y.ok&&y.xem).length,trong:m.filter(y=>!coLam(y)).length,go:[g.filter(y=>y.ok).length,g.length],lai:[l.filter(y=>y.ok).length,l.length]}}).filter(r=>r.n+r.go[1]+r.lai[1])};
+const baoTuan=(t=Date.now())=>{const a=S.ses.concat(S.cur?[S.cur]:[]).filter(b=>b.kind!=='dauvao').flatMap(b=>b.ans).filter(x=>t-x.at<7*NG&&x.at<=t),lai=/^(câu từng sai|ôn lại)$/;return Object.keys(TP).map(k=>{const x=a.filter(y=>y.t===k),m=x.filter(y=>!PHU.test(y.m)&&!lai.test(y.m)),g=x.filter(y=>y.m==='gỡ lại'),l=x.filter(y=>lai.test(y.m));return{k,n:m.length,tu:m.filter(y=>y.ok&&!y.xem&&!y.nhanh).length,nhanh:m.filter(y=>y.ok&&!y.xem&&y.nhanh).length,xem:m.filter(y=>y.ok&&y.xem).length,trong:m.filter(y=>!coLam(y)).length,go:[g.filter(y=>y.ok).length,g.length],lai:[l.filter(y=>y.ok).length,l.length]}}).filter(r=>r.n+r.go[1]+r.lai[1])};
 const demB=b=>{const a=chinh(b),g=b.ans.filter(x=>x.m==='gỡ lại');return`đúng ${a.filter(x=>x.ok).length}/${a.length}${a.some(x=>!coLam(x))?`, bỏ trống hoặc chịu ${a.filter(x=>!coLam(x)).length}`:''}${g.length?`, gỡ lại ${g.filter(x=>x.ok).length}/${g.length}`:''}`};
 const ngheo=b=>{const doan=b.ans.filter(a=>a.doan).length,ra=b.away.reduce((s,x)=>s+x.ms,0),im=b.idle.reduce((s,x)=>s+x.ms,0);return{doan,lap:b.ans.filter(a=>a.lap).length,ra,rn:b.away.length,im,in:b.idle.length}};
 const chuaTB=b=>{const c=b.ans.filter(a=>a.chua);return c.length?`, xem chữa bài trung bình ${Math.round(c.reduce((s,a)=>s+a.chua,0)/c.length/1000)} giây/câu`:''};
 const canhBao=()=>{const o=[],t=Date.now(),g=S.ses.filter(s=>t-s.start<7*NG);const tong=g.reduce((a,b)=>{const n=ngheo(b);a.d+=n.doan;a.l+=n.lap;a.r+=n.rn;a.ms+=n.ra;a.i+=n.im;return a},{d:0,l:0,r:0,ms:0,i:0});
- if(tong.d>=4)o.push(`7 ngày qua có ${tong.d} câu sai mà trả lời quá nhanh, có thể chưa đọc hết đề.`);if(tong.l>=3)o.push(`7 ngày qua có ${tong.l} câu chọn nhanh và cùng một vị trí nhiều câu liền. Nên hỏi con cách làm vài câu.`);for(const b of g)if(b.voi)o.push(`Buổi ${b.no} ngày ${vnNgay(b.start)} trả lời rất nhanh nhiều câu. Câu đúng quá nhanh chưa dùng để lên bậc, phần mềm sẽ hỏi lại.`);for(const b of g)if(b.done&&!b.them&&!duSuc(b))o.push(`Buổi ${b.no} ngày ${vnNgay(b.start)} mới trả lời ${noLuc(b).co}/${noLuc(b).tong} câu nên không tính là buổi học.`);if(tong.r>=3)o.push(`7 ngày qua rời màn hình học ${tong.r} lần, tổng ${doi(tong.ms)}.`);if(tong.i>=6e5)o.push(`7 ngày qua ngồi không thao tác tổng ${doi(tong.i)}.`);
+ if(tong.d>=4)o.push(`7 ngày qua có ${tong.d} câu sai mà trả lời quá nhanh, có thể chưa đọc hết đề.`);if(tong.l>=3)o.push(`7 ngày qua có ${tong.l} câu chọn nhanh và cùng một vị trí nhiều câu liền. Nên hỏi con cách làm vài câu.`);for(const b of g)if(b.voi)o.push(`Buổi ${b.no} ngày ${vnNgay(b.start)} trả lời rất nhanh nhiều câu. ${b.kl==='đạt'?'Con làm đúng vòng kiểm lại nên buổi vẫn được tính.':b.kl?'Con chưa qua vòng kiểm lại nên buổi chưa được tính.':'Câu đúng quá nhanh chưa dùng để lên bậc.'}`);for(const b of g)if(b.done&&!b.them&&!duSuc(b))o.push(`Buổi ${b.no} ngày ${vnNgay(b.start)} mới trả lời ${noLuc(b).co}/${noLuc(b).tong} câu được giao nên không tính là buổi học.`);if(tong.r>=3)o.push(`7 ngày qua rời màn hình học ${tong.r} lần, tổng ${doi(tong.ms)}.`);if(tong.i>=6e5)o.push(`7 ngày qua ngồi không thao tác tổng ${doi(tong.i)}.`);
  const dx=g.flatMap(s=>s.ans).filter(a=>a.dk==='đúng sang sai').length;if(dx>=3)o.push(`7 ngày qua có ${dx} câu đang đúng lại sửa thành sai.`);const sr=g.flatMap(s=>s.ans).filter(a=>a.sr).length;if(sr)o.push(`7 ngày qua có ${sr} câu sửa đáp án sau khi rời màn hình.`);const cho=S.ses.filter(b=>b.kind==='viet'&&b.done&&!b.duyet).length;if(cho)o.push(`Có ${cho} bài viết tay chờ bố mẹ xem và bấm duyệt trong Nhật ký.`);if(S.ses.length&&t-S.ses.at(-1).start>3*NG)o.push(`Đã ${Math.floor((t-S.ses.at(-1).start)/NG)} ngày chưa học buổi nào.`);
  for(const s of Object.keys(SUB)){const h=Object.keys(TP).filter(k=>TP[k][0]===s&&XEP(k)==='Hổng').map(k=>TP[k][1].toLowerCase());if(h.length)o.push(`${SUB[s]} đang hổng: ${h.join('; ')}. Phần mềm sẽ ưu tiên mấy phần này.`)}return o};
 const tomTat=()=>{const l=['TÓM TẮT ÔN THI VÀO 10, xuất '+vnNgay(Date.now())+' '+gio(Date.now()),''];const t=Date.now();
  l.push('Buổi đã học: '+S.ses.length+' (7 ngày qua: '+S.ses.filter(s=>t-s.start<7*NG).length+'/'+tongTuan()+')');
  for(const s of Object.keys(SUB))l.push('',SUB[s]+':',...Object.keys(TP).filter(k=>TP[k][0]===s).map(k=>`- ${TP[k][1]}: ${XEP(k)}${uocLuong(k)?' (ước lượng từ bài đo sức)':''}`+(S.cfg.on[k]?`, bậc ${BAC[S.tp[k].lv]}`:'')));
- const bt=baoTuan();if(bt.length)l.push('','7 ngày qua, từng phần:',...bt.map(r=>`- ${TP[r.k][1]}: tự làm đúng ${r.tu}/${r.n}${r.xem?`, đúng nhờ mở lý thuyết ${r.xem}`:''}${r.trong?`, bỏ trống hoặc chịu ${r.trong}`:''}${r.go[1]?`, sau chữa đúng ${r.go.join('/')}`:''}${r.lai[1]?`, kiểm tra lại đúng ${r.lai.join('/')}`:''}`));
+ const bt=baoTuan();if(bt.length)l.push('','7 ngày qua, từng phần:',...bt.map(r=>`- ${TP[r.k][1]}: tự làm đúng ${r.tu}/${r.n}${r.nhanh?`, đúng nhưng quá nhanh ${r.nhanh}`:''}${r.xem?`, đúng nhờ mở lý thuyết ${r.xem}`:''}${r.trong?`, bỏ trống hoặc chịu ${r.trong}`:''}${r.go[1]?`, sau chữa đúng ${r.go.join('/')}`:''}${r.lai[1]?`, kiểm tra lại đúng ${r.lai.join('/')}`:''}`));
  l.push('','Các buổi gần đây:');for(const b of S.ses.slice(-14)){const n=ngheo(b);l.push(`- ${vnNgay(b.start)} ${gio(b.start)} ${TENB[b.kind]} ${SUB[b.sub]||''}: ${phut(b.act)} phút, ${demB(b)}${chuaTB(b)}, rời màn hình ${n.rn} lần, nghi đoán nhanh ${n.doan}${b.diem!=null?`, thử thách ${b.diem}/20`:''}${b.diemthi!=null?`, thi thử ${F(b.diemthi,2)} điểm`:''}${b.tam&&b.tam!=='thuong'?`, đầu buổi báo ${b.tam==='met'?'hơi mệt':'sung sức'}`:''}${b.giay?.length?`, bài viết tay ${b.giay.map(g=>phut(g.ms)+' phút').join(' + ')}`:''}`+(b.done?'':' (bỏ dở)'));b.chg.filter(c=>c.tu).forEach(c=>l.push(`    ${TP[c.t][1]}: ${c.tu===c.den?'':BAC[c.tu]+' sang '+BAC[c.den]+', '}${c.vi}`))}
- const tg=thuong();l.push('',`Phần thưởng ${S.cfg.reward} (tính từ ${vnNgay(S.bat)}):`,...tg.cac.map(c=>`- ${c.ten}: ${c.co}${c.nguoc?'':'/'+c.can}${c.giu!=null&&c.giu!==c.co?`, đang giữ ${c.giu}`:''}${c.dat?' (đạt)':''}`));const cb=canhBao();if(cb.length)l.push('','Cần chú ý:',...cb.map(x=>'- '+x));return l.join('\n')};
+ const tg=thuong();l.push('',`Phần thưởng ${tg.ten} (tính từ ${vnNgay(S.bat)}):`,...tg.cac.map(c=>`- ${c.ten}: ${c.co}${c.nguoc?'':'/'+c.can}${c.tung>c.co?`, từng lên ${c.tung}`:''}${c.dat?' (đạt)':''}`));const cb=canhBao();if(cb.length)l.push('','Cần chú ý:',...cb.map(x=>'- '+x));return l.join('\n')};
