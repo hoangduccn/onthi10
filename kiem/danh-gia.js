@@ -4,7 +4,7 @@ const moi=(ngayTruoc=1)=>{const s=N.vaS(N.moi());s.bat=Date.now()-ngayTruoc*N.NG
 const dung=q=>q.kind==='tn'?q.dung:q.kind==='so'?q.a.map(String):q.b.map((_,i)=>i),sai=q=>q.kind==='tn'?q.op.find(o=>o!==q.dung):q.kind==='so'?q.a.map(()=>'99999'):q.xao;
 const lam=(ds,f)=>ds.map((q,i)=>{const v=f(q,i);return Object.assign(q,{v,vt:v===null||q.kind!=='tn'?-1:q.op.indexOf(v),ms:3e4,msc:v===null?undefined:25000,doi:v===null?[]:[v],at:Date.now()})});
 const buoi=(sub,n,f,o={})=>{const b=N.taoBuoi('bai',sub);b.id='t'+Math.random();const k=N.nopLuot(b,{ds:lam(N.soanDe(sub,n,{doc:0}),f)},o);return{b,k}};
-const soBuoi=()=>N.thuong().cac.at(-1).co;
+const lay=()=>N.lay().S,soBuoi=()=>N.thuong().cac.at(-1).co;
 console.log('Tính buổi');
 {moi();for(const v of[null,'(chịu)']){const s=moi(),{b}=buoi('anh',45,()=>v);N.ketBuoi(b,'x');dat(`45 câu ${v||'bỏ trống'}: không tính thưởng, việc vẫn còn trong lịch`,soBuoi()===0&&N.xongTuan().length===0&&s.ses.length===1)}
  for(const[n,mong]of[[69,0],[70,1]]){moi();const b=N.taoBuoi('bai','anh');b.ans=Array.from({length:100},(_,i)=>({t:'a_thi',a:i<n?'x':'(bỏ trống)',ok:false,at:1}));N.ketBuoi(b,'x');dat(`mốc ${n}%: ${mong?'tính':'không tính'}`,soBuoi()===mong,soBuoi())}
@@ -29,7 +29,7 @@ console.log('Bài thi');
 for(const[n,ten]of[[0,'0/40'],[10,'10/40'],[40,'40/40']]){const r=[true,false].map(het=>{const s=moi(),b=N.taoBuoi('thithu','anh',1),L=b.e.phan[0].L;L.ds.slice(0,n).forEach(x=>lam([x],dung));const h0=JSON.stringify(Object.values(s.tp).map(t=>t.h.filter(y=>!y.d).length)),k=N.nopLuot(b,L,{het});return[k.dung,k.tong,k.trong,k.sai.length,s.wrong.length]});dat(`${ten}: hết giờ và tự nộp báo giống nhau, mẫu số 40`,JSON.stringify(r[0])===JSON.stringify(r[1])&&r[0][0]===n&&r[0][1]===40&&r[0][2]===40-n&&r[0][4]===0,r)}
 {moi();const b=N.taoBuoi('thu','tong'),L=b.e.phan[0].L;lam(L.ds.slice(0,10),dung);const k=N.nopLuot(b,L,{het:true});dat('thử thách hết giờ: 10 đúng trên 20, 10 bỏ trống',k.dung===10&&k.tong===20&&k.trong===10)}
 console.log('Đợt thưởng');
-const can2=()=>lam(Array.from({length:5},()=>N.cauMoi(N.sinh(N.G.find(x=>x.id==='can2a')),'bài chính')),dung),lay=()=>N.lay().S,len=()=>N.thuong().cac[1];
+const can2=()=>lam(Array.from({length:5},()=>N.cauMoi(N.sinh(N.G.find(x=>x.id==='can2a')),'bài chính')),dung),len=()=>N.thuong().cac[1];
 const haiBuoi=(f=()=>Date.now())=>{const T=lay().tp.can;for(let i=0;i<2;i++){const b=N.taoBuoi('bai','toan');b.id='s'+i+Math.random();b.start=f(i);N.nopLuot(b,{ds:can2()});N.ketBuoi(b,'x')}return T};
 {const hai=ngay=>{const s=moi(ngay),T=s.tp.can;T.lv=T.goc=2;haiBuoi();return[s,len().co,T.lv]};
  dat('trong hạn: lên bậc được tính',hai(41)[1]===1);{const r=hai(42);dat('đúng ngày 42: bậc vẫn lên để xếp bài, nhưng không tính vào đợt',r[1]===0&&r[2]===3)}
