@@ -1,0 +1,31 @@
+name: Kiểm tra
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: kiem-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  soat-bai:
+    name: Soát đáp án và hình
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node kiem/toan.js
+      - run: node kiem/hinh.js
+      - run: node kiem/bai.js
+  windows:
+    name: Cài, mở và cập nhật trên Windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Cài đặt, chạy thử, cập nhật, thử bản lỗi, quay về bản trước
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File kiem\cap-nhat-windows.ps1
