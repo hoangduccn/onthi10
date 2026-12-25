@@ -1,0 +1,3 @@
+/* Cầu nối giữa màn hình và máy: chỉ đúng những việc liệt kê ở đây */
+const{contextBridge,ipcRenderer:i}=require('electron');
+contextBridge.exposeInMainWorld('may',{doc:()=>{const r=i.sendSync('doc');if(!r||r.loi)throw Error(r?.loi||'Không đọc được hồ sơ');return r.t},ghi:t=>i.sendSync('ghi',t),phienBan:()=>i.sendSync('phien-ban'),chep:t=>i.sendSync('chep',t),nhatKyMoi:t=>i.send('nhat-ky-moi',t),toanMan:b=>i.send('toan-man',!!b),khiThoatToanMan:f=>i.on('thoat-toan-man',()=>f()),moThuMuc:()=>i.send('mo-thu-muc'),moLai:()=>i.send('mo-lai'),xuat:(n,t)=>i.invoke('xuat',n,t),luuAnh:(n,b)=>i.invoke('anh',n,b),capNhat:v=>i.invoke('cap-nhat',v),baoCao:t=>i.send('bao-cao',t)});
