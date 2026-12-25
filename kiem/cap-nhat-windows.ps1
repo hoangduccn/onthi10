@@ -28,4 +28,7 @@ $r = Chay 'chay'; Dat 'cập nhật được' ($r.ok -and $r.ban -eq '9.1'); Dat
 Add-Content (Join-Path $sua 'app\may.js') 'const = hong;'; Ra '9.2' 'Bản hỏng'
 $r = Chay 'chay'; Dat 'bản hỏng thì từ chối' (-not $r.ok); Dat 'vẫn đứng ở bản 9.1' ((Get-Content (Join-Path $may 'cap-nhat.json') -Raw -Encoding UTF8) -like '*"ban":"9.1"*' -and (Get-Content (Join-Path $may 'cap-nhat.json') -Raw -Encoding UTF8) -notlike '*"9.2"*')
 $r = Chay 'lui'; Dat 'quay về được bản trước' ($r.ok -and $r.ban -ne '9.1')
+# file cài bấm đúp: thư mục người dùng giả, phần mềm đã tải sẵn
+$gia = Join-Path $goc 'nguoi dung'; New-Item -ItemType Directory -Force (Join-Path $gia 'OnThi10') | Out-Null; G clone -q $kho (Join-Path $gia 'OnThi10\phanmem') 2>$null | Out-Null
+$cu = $env:USERPROFILE; $env:USERPROFILE = $gia; $o = & cmd.exe /c "`"$(Join-Path $ma 'cai-dat.cmd')`"" ; $kq = $LASTEXITCODE; $env:USERPROFILE = $cu; Write-Host ('  [cai-dat.cmd] ' + (@($o) -join ' | ')); Dat 'file cai-dat.cmd chạy hết' ($kq -eq 0)
 if ($script:hong) { Write-Host "Hỏng $script:hong mục"; exit 1 }; Write-Host 'Mọi bước đều đạt'

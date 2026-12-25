@@ -24,5 +24,11 @@ if not exist "%NHA%\phanmem\.git" (
     exit /b 1
   )
 )
+if not exist "%NHA%\phanmem\cong-cu\cap-nhat.ps1" git -C "%NHA%\phanmem" pull -q
+if not exist "%NHA%\phanmem\cong-cu\cap-nhat.ps1" (
+  echo Tren GitHub chua co phan mem. Vao Pull requests bam Merge truoc, roi chay lai file nay.
+  pause
+  exit /b 1
+)
 echo [3/3] Dang hoan tat...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%NHA%\phanmem\cong-cu\cap-nhat.ps1" -Viec cai
