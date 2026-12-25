@@ -32,7 +32,7 @@ const loiChao=()=>{const cuoi=S.ses.at(-1),n=nhiemVu(),g=new Date().getHours(),v
  const r=Math.random(),l=ngayLien(),d=dangNo();if(d&&r<.4)return['no',{dang:thuongTen(d)}];if(l>=3&&r<.65)return['chuoi',{n:l}];if(r<.82)return[g<11?'sang':g<14?'trua':g>=18?'toi':'nha'];return['nha']};
 /* Khen gì sau khi nộp: ưu tiên chuyện có thật trong buổi */
 const loiKetQua=(p,b,truoc)=>{const[d,t]=p.kq,tl=t?d/t:0,s=t-d,da=b.ans.slice(-t);if(p.thu){const m=S.cfg.moc.thu;return b.kyluc?['pb',{d}]:d>=m?['thudat',{d}]:['thuhut',{d,m,t:m-d}]}
- if(p.go2)return s?['go2']:['godu'];if(!s)return['s0',{n:t}];
+ if(p.go2)return s?['go2']:['godu'];if(!t)return['s3',{d,s,n:t}];if(!s)return p.kq[3]?['s1',{d,s:p.kq[3],n:t}]:['s0',{n:t}];
  if(tl>=.5&&truoc?.tra&&Math.random()<.6)return['tra',{dang:thuongTen(truoc.tra)}];
  for(const k of new Set(da.map(a=>a.t))){const nay=da.filter(a=>a.t===k);if(nay.length<3)continue;const cu=S.ses.slice().reverse().find(x=>x.kind==='bai'&&x.ans.filter(a=>a.t===k).length>=3);if(!cu)continue;const a=cu.ans.filter(x=>x.t===k&&!x.ok).length,c=nay.filter(x=>!x.ok).length;if(a>=c+2)return['hon',{phan:TP[k][1],a,b:c||'0'}]}
  const cuu=da.filter(a=>a.dk==='sai sang đúng').length;if(cuu>=1&&tl>=.5&&Math.random()<.7)return['cuu',{n:cuu}];
