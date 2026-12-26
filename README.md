@@ -21,7 +21,7 @@ Trước khi cập nhật, phần mềm sao lưu hồ sơ. Tải xong thì chạ
 | `app/` | Màn hình và phần chấm, xếp bài |
 | `vo/` | Cửa sổ Windows, lưu dữ liệu |
 | `cong-cu/` | Cài đặt, cập nhật |
-| `kiem/` | Tự soát: tính lại đáp số Toán, đo lại hình, soát kho bài, chạy giả một tháng |
+| `kiem/` | Tự soát: tính lại đáp số Toán, đo lại hình, soát kho bài và mọi dạng tự đổi câu, chạy giả một tháng, đo độ lặp (`node kiem/lap.js 20`) |
 
 Thêm bài: thêm dòng vào file trong `bai/`, hoặc thêm file mới rồi khai báo trong `app/index.html`. Mỗi lần đổi thì thêm một mục lên đầu `cap-nhat.json` để trang Cập nhật hiện đúng.
 

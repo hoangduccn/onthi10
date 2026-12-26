@@ -1,4 +1,14 @@
 [
+  {"ban": "3.2", "ngay": "25/12/2026", "co": [
+    "Kho bài lớn hơn nhiều: Anh và Văn cũng tự đổi câu chữ như Toán, thêm 65 dạng Toán, 32 bài đọc Anh, 16 bài đọc Văn, đề thi thử và đề viết mới",
+    "Kiểu câu mới: gõ từ, ghép từ thành câu, nối cặp, đúng hay sai, tìm bước sai trong lời giải",
+    "Buổi được tính khi con trả lời từ 70% số câu của cả buổi; hết giờ mà chưa đủ thì phần còn lại để dành hôm sau làm nốt",
+    "Phần lên bậc chỉ tính thưởng khi còn giữ được lúc xét; mỗi đợt thưởng tính riêng, chốt cả kết quả lẫn điều kiện",
+    "Trả lời quá nhanh cả loạt thì cuối buổi có 5 câu kiểm lại, đúng 4 câu mới tính buổi",
+    "Ô gõ chữ vô nghĩa coi như bỏ trống; buổi chưa được tính thì câu bỏ trống không làm tụt bậc",
+    "Bài viết tay nộp đúng hạn được bố mẹ duyệt thêm trong 7 ngày sau khi chốt",
+    "Mức “Vững” cần đúng ít nhất 8 câu khác nhau"
+  ]},
   {"ban": "3.1", "ngay": "25/12/2026", "co": [
     "Buổi học chỉ được tính khi con trả lời từ 70% số câu; bỏ trống hoặc chịu cả loạt thì phải làm lại buổi đó",
     "Thi thử và thử thách luôn báo đủ số câu đúng, sai, bỏ trống, kể cả khi hết giờ",
