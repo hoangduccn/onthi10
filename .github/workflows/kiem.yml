@@ -16,9 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node kiem/toan.js
+      - run: node kiem/ra-de.js
       - run: node kiem/hinh.js
       - run: node kiem/bai.js
       - run: node kiem/danh-gia.js
+      - run: node kiem/ban4.js
       - run: node kiem/lap.js 8
   windows:
     name: Cài, mở và cập nhật trên Windows

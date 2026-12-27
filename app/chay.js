@@ -1,3 +1,5 @@
 /* Khởi động */
-doc();moKhoi();
-if(/[?&]kiemtra/.test(location.search))tuKiem();else manHinh();
+/* Hồ sơ không đọc được: chỉ xem và chọn bản sao lưu, tuyệt đối không tạo hồ sơ trắng đè lên */
+const hongDuLieu=()=>{const ds=MAY.dsSaoLuu();document.body.insertAdjacentHTML('beforeend',`<div class="hong"><div><h1>Không đọc được dữ liệu học</h1><p class="lg">File chính bị hỏng, thường do mất điện giữa chừng. File đó vẫn được giữ lại. ${ds.length?'Chọn một bản sao lưu để dùng tiếp, bản trên cùng là mới nhất.':'Chưa có bản sao lưu nào đọc được. Đừng xóa thư mục dữ liệu, gọi bố mẹ.'}</p>${ds.slice(0,8).map((x,i)=>`<button class="${i?'phu':'nut to'}" data-h="${i}">${x.buoi} buổi học${x.cuoi?`, buổi cuối ${vnNgay(x.cuoi)} ${gio(x.cuoi)}`:''}</button>`).join('')}<button class="lk" id="hm">Mở thư mục dữ liệu</button><p class="sai" id="hl"></p></div></div>`);$$('[data-h]').forEach(b=>b.onclick=()=>{if(MAY.chonLuu(ds[+b.dataset.h].f)){$('.hong').remove();vaoApp();suKien('admin','Hồ sơ hỏng, dùng lại bản sao lưu '+ds[+b.dataset.h].f);luu()}else $('#hl').textContent='Bản này không dùng được, chọn bản khác.'});$('#hm').onclick=()=>MAY.moThuMuc()};
+const vaoApp=()=>{doc();apTuy();moKhoi();if(/[?&]kiemtra/.test(location.search))tuKiem();else manHinh()};
+if(MAY?.hong)hongDuLieu();else vaoApp();

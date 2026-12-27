@@ -1,5 +1,5 @@
 /* Nhận ra lỗi hay gặp ở câu Toán nhập số. Trả về câu nhận xét hoặc '' */
-const LYDO=['Làm ẩu, nhầm','Không biết cách làm','Không hiểu đề hoặc từ','Đoán bừa'];
+const LYDO=['Đọc nhầm đề','Hổng kiến thức','Tính sai, làm ẩu','Lập luận thiếu','Diễn đạt chưa đúng','Thiếu thời gian','Đoán bừa'],LYCU={'Làm ẩu, nhầm':'Tính sai, làm ẩu','Không biết cách làm':'Hổng kiến thức','Không hiểu đề hoặc từ':'Đọc nhầm đề'};
 const doanLoi=(q,v)=>{if(q.kind!=='so')return'';const x=v.map(y=>docSo(y,q.u));if(x.some(y=>!y))return'';const u=x.map(y=>y.v),a=q.a,g=(p,r)=>Math.abs(p-r)<=Math.max(q.tol||0,1e-3);
  if(a.length===2){if(g(u[0],a[1])&&g(u[1],a[0]))return'Hai giá trị đúng nhưng nhập ngược chỗ. Đọc lại thứ tự đề yêu cầu.';
   const k=a.map((y,i)=>g(u[i],y));if(a.every((y,i)=>g(Math.abs(u[i]),Math.abs(y))))return'Đúng số nhưng sai dấu. Xem lại bước chuyển vế hoặc phá ngoặc.';if(k[0]!==k[1])return'Đúng một giá trị, sai giá trị còn lại. Thay cả hai vào đề để kiểm tra trước khi nộp.';return''}

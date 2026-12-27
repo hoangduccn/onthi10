@@ -32,4 +32,10 @@ $r = Chay 'lui'; Dat 'quay về được bản trước' ($r.ok -and $r.ban -ne 
 $gia = Join-Path $goc 'nguoi dung'; New-Item -ItemType Directory -Force (Join-Path $gia 'OnThi10') | Out-Null; # lấy từ kho sạch riêng, vì nhánh main của kho thử ở trên đang chứa bản cố ý làm hỏng
 $sach = Join-Path $goc 'sach.git'; G clone -q --bare $ma $sach | Out-Null; G -C $sach branch -f main (G -C $ma rev-parse HEAD) 2>$null | Out-Null; G clone -q --branch main $sach (Join-Path $gia 'OnThi10\phanmem') | Out-Null
 $cu = $env:USERPROFILE; $env:USERPROFILE = $gia; $o = & cmd.exe /c "`"$(Join-Path $ma 'cai-dat.cmd')`"" ; $kq = $LASTEXITCODE; $env:USERPROFILE = $cu; Write-Host ('  [cai-dat.cmd] ' + (@($o) -join ' | ')); Dat 'file cai-dat.cmd chạy hết' ($kq -eq 0)
+# gỡ phần mềm: dữ liệu phải còn, phần còn lại phải sạch
+$K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OnThi10'; $u2 = Get-ItemProperty $K -ErrorAction SilentlyContinue
+Dat 'có tên trong danh sách ứng dụng của Windows' ($u2 -and $u2.DisplayName -eq 'Ôn thi vào 10' -and $u2.UninstallString -like '*go-bo.ps1*')
+$o = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $may 'cong-cu\go-bo.ps1') -Im; $kq = $LASTEXITCODE; Write-Host ('  [go-bo] ' + (@($o) -join ' | '))
+Dat 'gỡ xong' ($kq -eq 0); Dat 'xóa hết phần mềm' (-not (Test-Path $may) -and -not (Test-Path (Join-Path $nha 'electron'))); Dat 'dữ liệu học còn nguyên' (Test-Path (Join-Path $nha 'dulieu\ho-so.json'))
+Dat 'hết biểu tượng' (-not (Test-Path (Join-Path $man 'Ôn thi vào 10.lnk'))); Dat 'hết tên trong danh sách ứng dụng' (-not (Test-Path $K))
 if ($script:hong) { Write-Host "Hỏng $script:hong mục"; exit 1 }; Write-Host 'Mọi bước đều đạt'

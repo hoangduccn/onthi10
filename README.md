@@ -13,6 +13,14 @@ Chạy file `cai-dat.cmd` trên máy con học. File này cài Git nếu thiếu
 
 Trước khi cập nhật, phần mềm sao lưu hồ sơ. Tải xong thì chạy thử bản mới, thấy lỗi thì giữ bản đang dùng. Muốn quay lại bản cũ thì vào Bố mẹ, Cập nhật, Quay về bản trước.
 
+## Gỡ phần mềm
+
+Windows Settings, Apps, tìm **Ôn thi vào 10**, bấm Uninstall. Hoặc vào Bố mẹ, Dữ liệu, Gỡ phần mềm. Dữ liệu học trong `OnThi10\dulieu` được giữ lại, cài lại thì dùng tiếp.
+
+## Hồ sơ trên máy
+
+`OnThi10\dulieu\ho-so.json` là toàn bộ tiến độ và nhật ký, `sao-luu` giữ 90 ngày gần nhất, `bai-viet-tay` là ảnh con nộp.
+
 ## Thư mục
 
 | Thư mục | Có gì |
@@ -20,8 +28,8 @@ Trước khi cập nhật, phần mềm sao lưu hồ sơ. Tải xong thì chạ
 | `bai/` | Câu hỏi, bài đọc, đề thi thử, hình, lời của rubik, cách làm từng dạng |
 | `app/` | Màn hình và phần chấm, xếp bài |
 | `vo/` | Cửa sổ Windows, lưu dữ liệu |
-| `cong-cu/` | Cài đặt, cập nhật |
-| `kiem/` | Tự soát: tính lại đáp số Toán, đo lại hình, soát kho bài và mọi dạng tự đổi câu, chạy giả một tháng, đo độ lặp (`node kiem/lap.js 20`) |
+| `cong-cu/` | Cài đặt, cập nhật, gỡ |
+| `kiem/` | Tự soát: tính lại đáp số Toán, đo lại hình, tính lại từng ý trong đề thi máy ra, soát kho bài và mọi dạng tự đổi câu, thử các quy tắc chấm và nâng cấp từ bản cũ, chạy giả một tháng, đo độ lặp (`node kiem/lap.js 20`) |
 
 Thêm bài: thêm dòng vào file trong `bai/`, hoặc thêm file mới rồi khai báo trong `app/index.html`. Mỗi lần đổi thì thêm một mục lên đầu `cap-nhat.json` để trang Cập nhật hiện đúng.
 
