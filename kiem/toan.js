@@ -98,8 +98,9 @@ tk2b:(p,a)=>{const h=[...Array(p.a).fill('d'),...Array(p.b).fill('x'),...Array(p
 tk3b:(p,a)=>{const f={'tích hai số chấm là số lẻ':(i,j)=>(i*j)&1,'tích hai số chấm là số chẵn':(i,j)=>!((i*j)&1),'hai số chấm bằng nhau':(i,j)=>i-j===0,'có ít nhất một mặt 6 chấm':(i,j)=>Math.max(i,j)===6,'hai số chấm hơn kém nhau 1':(i,j)=>(i-j)**2===1,'số chấm lần đầu lớn hơn lần sau':(i,j)=>i-j>0}[p.t];let c=0;for(let i=1;i<7;i++)for(let j=1;j<7;j++)c+=f(i,j)?1:0;return E(c/36,a[0])},
 tk3c:(p,a)=>E(dn(p.n,i=>i%p.k===0)/p.n,a[0]),
 });
+Object.assign(C,require('./toan3'));
 let bad=0;const ok=[],no=[];
-for(const g of G.filter(g=>/^(toan)$/.test(TP[g.t][0]))){if(!C[g.id]){no.push(g.id);continue}let k=0;for(let i=0;i<(/can4a|can4c|can3d|bpt4|tr4|lg3a|pt3c|kh2b/.test(g.id)?25:600);i++){const r=g.f();if(!C[g.id](r.p,r.a,r.q,r)){if(!k++)console.log('SAI',g.id,JSON.stringify(r.p),r.a,r.q);bad++}}ok.push(g.id)}
+for(const g of G.filter(g=>/^(toan)$/.test(TP[g.t][0]))){if(!C[g.id]){no.push(g.id);continue}let k=0;for(let i=0;i<(/can4d|hs2c|kh3c|kh3e|kh4b|kh2c|can4a|can4c|can3d|bpt4|tr4|lg3a|pt3c|kh2b/.test(g.id)?25:600);i++){const r=g.f();if(!C[g.id](r.p,r.a,r.q,r)){if(!k++)console.log('SAI',g.id,JSON.stringify(r.p),r.a,r.q);bad++}}ok.push(g.id)}
 console.log('đã kiểm',ok.length,'dạng; lỗi',bad,'; còn lại là công thức trực tiếp:',no.length);
 const show=process.argv.slice(2);for(const id of show){const r=G.find(g=>g.id===id).f();console.log('\n['+id+']',r.q,'=>',(r.a||r.op).join('; '),'\n  ',r.s)}
 process.exit(bad?1:0);

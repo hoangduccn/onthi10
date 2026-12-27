@@ -1,11 +1,11 @@
 /* Đo độ lặp: giả lập học đều nhiều tuần, đếm câu cố định bị giao lại từ đầu (không kể câu từng sai được cố ý cho làm lại).
    Chạy: node kiem/lap.js [số tuần] */
 const N=require('./nap');const TUAN=+process.argv[2]||4,NGS=864e5,goc=Date.now;let gio=new Date(2026,11,28,19).getTime();Date.now=()=>gio;
-N.dat(N.vaS(N.moi()));const S=N.lay().S;S.cfg.show1=45;S.bat=gio-30*NGS;
+N.dat(N.vaS(N.moi()));const S=N.lay().S;S.bat=gio-30*NGS;
 const thay=new Map(),loaiLap={},lap={},tong={},theoTuan=[];const mon=t=>N.TP[t][0];
 for(let ng=0;ng<TUAN*7;ng++){const tu=Math.floor(ng/7);theoTuan[tu]??={toan:[0,0],anh:[0,0],van:[0,0]};
  /* từ tuần 7 coi như lớp đã học sang học kỳ II */
- if(ng===42)for(const k in S.cfg.on)S.cfg.on[k]=true;
+ if(ng===42){for(const k in N.KN)S.hoc[k]={m:'da'};N.dongBoHoc()}
  for(let luot=0;luot<2;luot++){gio=new Date(2026,11,28+ng,18+luot).getTime();if(luot&&ng%7!==6)continue;const m=N.nhiemVu()[0];if(!m)continue;const b=N.taoBuoi(m.kind,m.sub);
   for(const p of b.e.phan){if(p.k==='nghi'||p.k==='tay')continue;for(let v=0;v<5;v++){const L=p.k==='do'?N.luotDo(p,b):v?null:p.L||{ds:N.soanDe(p.sub,N.soCau(p.n))};if(!L)break;if(p.k==='de')p.sl=L.ds.length;
    for(const x of L.ds){const s=mon(x.t),khoa=N.G.some(g=>g.id===x.id)?x.id+'|'+x.q+(x.op?x.dung:x.b?JSON.stringify(x.b.map(z=>z[0]).sort()):x.kind==='tu'?x.a[0]:''):/^(ds|gh)$/.test(x.kind)?x.id+x.b.map(z=>z[0]).sort():x.id,co=x.mode==='câu từng sai';tong[s]=(tong[s]||0)+1;theoTuan[tu][s][1]++;if(thay.has(khoa)&&!co){lap[s]=(lap[s]||0)+1;loaiLap[x.doc?'bài đọc '+s:N.G.some(g=>g.id===x.id)?'dạng tự đổi '+s:x.kind==='xep'?'chứng minh':'câu cố định '+s]=(loaiLap[x.doc?'bài đọc '+s:N.G.some(g=>g.id===x.id)?'dạng tự đổi '+s:x.kind==='xep'?'chứng minh':'câu cố định '+s]||0)+1;theoTuan[tu][s][0]++}thay.set(khoa,ng);

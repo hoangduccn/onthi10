@@ -1,12 +1,12 @@
 {
   "name": "onthi10",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Phần mềm ôn thi vào 10",
   "main": "vo/chinh.js",
   "scripts": {
     "mo": "electron .",
-    "kiem": "node kiem/toan.js && node kiem/hinh.js && node kiem/bai.js && node kiem/danh-gia.js && node kiem/lap.js 8",
+    "kiem": "node kiem/toan.js && node kiem/ra-de.js && node kiem/hinh.js && node kiem/bai.js && node kiem/danh-gia.js && node kiem/ban4.js && node kiem/lap.js 8",
     "kiem-man-hinh": "electron . --kiem-tra"
   }
 }
