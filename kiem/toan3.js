@@ -1,0 +1,58 @@
+/* Tính lại đáp số các dạng thêm ở bản 4.0: đọc số từ chính đề bài, tính theo cách khác với lời giải */
+const s=Math.sqrt,P=Math.PI,D=d=>d*P/180,E=(a,b,t=1e-6)=>Math.abs(a-b)<t;
+const so=q=>(q.replace(/−/g,'-').match(/-?\d+(?:,\d+)?/g)||[]).map(x=>+x.replace(',','.'));
+const hang=q=>q.match(/⟦([^⟧]*)⟧/)[1].split('⏎').map(r=>r.split('¦'));
+const min=(f,a,b,n=200000)=>{let m=1/0,x0;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,v=f(x);if(v<m){m=v;x0=x}}return[m,x0]};
+/* thể tích khối tròn xoay bằng cộng lát mỏng */
+const lat=(r,a,b,n=20000)=>{let V=0;for(let i=0;i<n;i++){const z=a+(b-a)*(i+.5)/n;V+=r(z)**2*(b-a)/n}return V};
+const nghiem=(b,c)=>{const d=s(b*b-4*c);return[(-b-d)/2,(-b+d)/2]};
+module.exports={
+tk1d:(p,a,q)=>{const n=so(q);return E(a[0]/n[0]*100,n[1])&&Number.isInteger(a[0])},
+tk1e:(p,a,q)=>{const n=so(q)[0],h=hang(q)[1].slice(1);return h.reduce((t,x)=>t+(x==='m'?a[0]:+x),0)===n},
+tk2c:(p,a,q)=>{const[h,f]=hang(q),i=h.findIndex(x=>q.split('của nhóm ')[1].startsWith(x)),t=f.slice(1).reduce((x,y)=>x+ +y,0);return E(a[0]*t/100,+f[i])&&q.includes('của '+t+' ')},
+tk2d:(p,a,q)=>{const[h,f]=hang(q),m=+q.match(/số liệu từ (\d+)/)[1];let c=0,t=0;h.slice(1).forEach((x,i)=>{const lo=so(x)[0];t+=+f[i+1];if(lo>=m)c+=+f[i+1]});return E(c/t*100,a[0])},
+tk2e:(p,a,q,r)=>{const[v,f]=hang(q),b=f.slice(1).map(Number);return r.op[0]===v[1+b.indexOf(Math.max(...b))]&&b.filter(x=>x===Math.max(...b)).length===1},
+tk2f:(p,a,q)=>{const n=so(q);return p.k?E(a[0]/360,n[0]/100):E(a[0]/100*360,n.at(-1))},
+tk3d:(p,a)=>{const x=[...Array(p.a).fill(0),...Array(p.b).fill(1)],y=[...Array(p.c).fill(0),...Array(p.d).fill(1)];let c=0;x.forEach(u=>y.forEach(v=>c+=u===v));return E(c/x.length/y.length,a[0])},
+tk3e:(p,a)=>{const f={'có đúng hai mặt sấp':k=>k===2,'có đúng một mặt ngửa':k=>k===2,'có ít nhất một mặt sấp':k=>k>0,'cả ba mặt giống nhau':k=>k%3===0,'có ít nhất hai mặt ngửa':k=>k<2,'số mặt sấp nhiều hơn số mặt ngửa':k=>k>1.5}[p.c];let c=0;for(let i=0;i<8;i++)c+=f((i&1)+(i>>1&1)+(i>>2&1))?1:0;return E(c/8,a[0])},
+tk3f:(p,a)=>{let n=0,c=0;for(const x of p.d)for(const y of p.d)if(x!==y){n++;c+=(10*x+y)%2===(p.ch?0:1)}return E(c/n,a[0])},
+tk3g:(p,a)=>{const nt=x=>{if(x<2)return false;for(let i=2;i<x;i++)if(x%i===0)return false;return true},f=/chia hết/.test(p.c)?x=>x%3===0:/nguyên tố/.test(p.c)?nt:/lớn hơn/.test(p.c)?x=>x>so(p.c)[0]:/bình phương/.test(p.c)?x=>[1,4,9,16].includes(x):x=>[1,3,5,7].includes(x);let c=0;for(let i=1;i<=p.n;i++)c+=f(i)?1:0;return E(c/p.n,a[0])&&c>0},
+tk4b:(p,a,q)=>{const m=q.match(/«(\d+)\|(\d+)»/);return E(a[0]/(a[0]+p.a),m[1]/m[2])},
+tk4c:(p,a,q)=>{const[v,f]=hang(q);let S=0,n=0;v.slice(1).forEach((x,i)=>{const k=f[i+1]==='n'?a[0]:+f[i+1];S+=x*k;n+=k});return E(S/n,+q.match(/trung bình là ([\d,]+)\./)[1].replace(',','.'))},
+tk3h:(p,a,q,r)=>{const f=hang(q)[1].slice(1).map(Number),n=f.reduce((x,y)=>x+y),t=f.reduce((x,y,i)=>x+y*(i+1),0);return r.b.every(([c,d])=>{const v=so(c).at(-1);return d===(/^Nhóm/.test(c)?v===n:/^Mốt/.test(c)?v===f.indexOf(Math.max(...f))+1:/^Số bạn/.test(c)?v===f[2]+f[3]:v===t)})},
+kh1c:(p,a,q)=>{const n=so(q);return p.k?E(n[0]**2+a[0]**2,n[1]**2):E((n[0]/2)**2+n[1]**2,a[0]**2)},
+kh2c:(p,a,q)=>{const[r,l]=so(q),h=s(l*l-r*r);return E(lat(z=>r*z/h,0,h),a[0],.05)},
+kh2d:(p,a)=>Math.abs(3.14*p.d*p.d/4*p.h-a[0])<=.5001,
+kh2e:(p,a)=>Math.abs((3.14*2*p.r*p.h+3.14*p.r**2)*p.g-a[0])<=.5001,
+kh2f:(p,a,q)=>E(4*a[0]**2,so(q)[0]),
+kh3c:(p,a)=>E(lat(z=>p.r*z/p.h,0,p.h)+lat(z=>s(p.r**2-z*z),0,p.r),a[0],.1),
+kh3d:(p,a)=>{const v=3.14*p.r**2*p.h/1000;return a[0]*v>=p.B&&(a[0]-1)*v<p.B},
+kh3e:(p,a)=>E(lat(z=>p.a+(p.b-p.a)*z/p.h,0,p.h),a[0],.5),
+kh4b:(p,a)=>E(p.r**2*p.h-lat(z=>s(p.r**2-z*z),-p.r,p.r),a[0],.1),
+kh4c:(p,a)=>{const V=p.R**2*(p.H-p.h);return a[0]*4/3<=V+1e-9&&(a[0]+1)*4/3>V},
+hs1b:(p,a)=>E(p.a*p.x*p.x,a[0]),hs1c:(p,a,q,r)=>{const f=t=>{const[x,y]=so(t);return y===p.a*x*x};return f(r.op[0])&&!r.op.slice(1).some(f)&&new Set(r.op).size===4},
+hs2b:(p,a,q)=>a.every(x=>E(p.a*x*x,so(q.split('tung độ')[1])[0]))&&a[0]<a[1],
+hs2c:(p,a)=>{const f=x=>x*x-p.m*x-p.n;let c=0;for(let x=-20.0005;x<20;x+=.001)if(f(x)*f(x+.001)<0)c++;if(!c&&E(f(p.m/2),0))c=1;return c===a[0]},
+hs3d:(p,a)=>[p.r,p.s].every(x=>E(a[0]*x+a[1],x*x)),
+hs4b:(p,a,q)=>{const[x,y]=nghiem(-p.S,-a[0]);return E(x*x+y*y,so(q).at(-1))&&x!==y},
+pt2d:(p,a)=>a.every(x=>E(p.a*x*x+p.b*x+p.c,0))&&a[0]<a[1],
+pt2e:(p,a)=>E(p.r**2*p.s+p.r*p.s**2,a[0]),
+pt3e:(p,a)=>E(p.s/a[0]-p.s/(a[0]+p.a),p.ph/60),
+pt3f:(p,a)=>{const c=[];for(let i=1;i<=p.N;i++)if(p.N%i===0&&(i+p.a)*(p.N/i+p.b)===p.M1)c.push(i);return c.length===1&&c[0]===a[0]},
+pt3g:(p,a)=>E(p.x*p.y/a[0]-p.x*p.y/(a[0]+p.a),p.b),
+pt4d:(p,a)=>{const[x,y]=nghiem(-p.S,p.P);return E(x*x+p.S*y+p.t,a[0],1e-6)&&E(y*y+p.S*x+p.t,a[0],1e-6)},
+pt4e:(p,a)=>{const[x,y]=nghiem(-p.S,a[0]);return E(x*x+y*y,p.k)},
+gnt1c:(p,a)=>p.k?a[0]===p.a:a[0]*2===p.a,gnt2d:(p,a,q)=>{const[x,y]=so(q).slice(-2);return E((2*a[0])**2,x*x+y*y)},
+gnt2e:(p,a)=>a[0]+a[1]===180&&(p.k?a[0]===p.k*a[1]:a[0]-a[1]===p.d),gnt3d:(p,a)=>{let S=0,C=0;for(let i=0;i<6;i++){const u=D(60*i),v=D(60*i+60);S+=p.R**2*(Math.cos(u)*Math.sin(v)-Math.sin(u)*Math.cos(v))/2;C+=p.R*Math.hypot(Math.cos(u)-Math.cos(v),Math.sin(u)-Math.sin(v))}return E(C,a[0])&&E(S,a[1]*s(3))},
+gnt4b:(p,a)=>{/* dựng tam giác có góc A cho trước rồi đo góc */const A=p.A,B=(180-A)/2+3,pt=d=>[Math.cos(D(d)),Math.sin(D(d))],b=pt(-90-A),c=pt(-90+A),t=pt(-90+A+2*B),ch=(m,x,y)=>{const u=[y[0]-x[0],y[1]-x[1]],k=((m[0]-x[0])*u[0]+(m[1]-x[1])*u[1])/(u[0]**2+u[1]**2);return[x[0]+k*u[0],x[1]+k*u[1]]},e=ch(b,t,c),f=ch(c,t,b),r=[e[0]-b[0],e[1]-b[1]],w=[f[0]-c[0],f[1]-c[1]],m=r[0]*w[1]-r[1]*w[0],k=((c[0]-b[0])*w[1]-(c[1]-b[1])*w[0])/m,h=[b[0]+k*r[0],b[1]+k*r[1]],g=(x,o,y)=>{const u=[x[0]-o[0],x[1]-o[1]],v=[y[0]-o[0],y[1]-o[1]];return Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/P};return E(g(b,h,c),a[0],1e-4)&&E(g(b,[0,0],c),a[1],1e-4)},
+can3g:(p,a)=>{const x=p.k**2;return E((s(x)+p.m)/s(x)*(s(x)/(s(x)-p.a)-2*p.a*s(x)/(x-p.a**2)),a[0])},
+can4d:(p,a)=>{const v=new Set();for(let t=0;t<200;t+=1/5040){const y=p.d/(t+p.a);if(E(y,Math.round(y),1e-9)&&Math.round(y)>0)v.add(Math.round(y))}return v.size>=a[0]&&a[0]===Math.floor(p.d/p.a)},
+bpt3g:(p,a)=>p.A+p.p*a[0]<p.q*a[0]&&p.A+p.p*(a[0]-1)>=p.q*(a[0]-1),
+bpt4e:(p,a)=>{let b=1/0,x0;for(let x=1;x<200;x++){const v=p.b*x+p.a/x;if(v<b){b=v;x0=x}}return x0===a[0]},
+bpt4f:(p,a)=>{let b=-1,x0;for(let g=0;g<=10*p.l;g+=1){const v=(10*p.l-g)*(p.n+p.k*g/10);if(v>b+1e-9){b=v;x0=g}}return x0===a[0]},
+tt2i:(p,a,q)=>{const n=so(q);return n[0]*a[0]+n[2]*(a[0]+n[1])===n[3]},
+tt3g:(p,a)=>p.m*a[0]+p.n*a[1]===p.T1&&E(p.m*a[0]*(1+p.a/100)+p.n*a[1]*(1-p.b/100),p.T2)&&!E((1+p.a/100),(1-p.b/100)),
+lg2f:(p,a)=>Math.abs((a[0]-p.e)/p.d-Math.tan(D(p.al)))<.051/p.d+1e-6,
+lg3e:(p,a)=>{const h=p.d*Math.sin(D(p.al))/Math.cos(D(p.al));return Math.abs(h+s(h*h+p.d**2)-a[0])<=.0501},
+tr2f:(p,a)=>E(a[0]*P,P*p.R**2*p.n/360-P*p.r**2*p.n/360),tr3f:(p,a)=>a[0]===(4*p.r)**2&&a[1]===p.r**2,
+};
